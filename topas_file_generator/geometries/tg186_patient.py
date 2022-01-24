@@ -4,7 +4,7 @@ TG186_PATIENT = Template(
     """
 ##### DICOM PATIENT #####
 s:Ge/PatientGroup/Type   = "Group"
-s:Ge/PatientGroup/Parent = ${parent}
+s:Ge/PatientGroup/Parent = "${parent}"
 
 
 s:Ge/Patient/DataType  = "int"
