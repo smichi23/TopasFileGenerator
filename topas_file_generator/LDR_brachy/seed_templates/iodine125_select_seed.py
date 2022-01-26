@@ -1,8 +1,10 @@
 from string import Template
 
-# with LDR_physics
+# with LDR_physics FROM AUDRAN ET fRANCISCO
 AIR_KERMA_STRENGTH = 2.058e-08
 AIR_KERMA_STRENGTH_STD = 2e-12
+# FROM https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3354996/ 87 days
+MEAN_LIFE = 2088  # hours
 
 HEADER = """
 #                                                          #
