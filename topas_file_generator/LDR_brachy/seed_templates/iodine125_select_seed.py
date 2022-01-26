@@ -3,9 +3,9 @@ from string import Template
 # with LDR_physics FROM AUDRAN ET fRANCISCO
 AIR_KERMA_STRENGTH = 2.058e-08
 AIR_KERMA_STRENGTH_STD = 2e-12
-# FROM https://iopscience-iop-org.acces.bibl.ulaval.ca/article/10.1088/0031-9155/5/1/305 57.4 pm 0.2 days
-MEAN_HALF_LIFE = 1377.6  # hours
-MEAN_HALF_LIFE_STD = 4.8  # hours
+# FROM https://onlinelibrary-wiley-com.acces.bibl.ulaval.ca/doi/pdf/10.1002/%28SICI%291098-2388%28199705/06%2913%3A3%3C157%3A%3AAID-SSU2%3E3.0.CO%3B2-6 59.6 days
+MEAN_HALF_LIFE = 1430.4  # hours
+
 
 HEADER = """
 #                                                          #
