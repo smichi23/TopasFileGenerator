@@ -1,5 +1,9 @@
 from string import Template
 
+# with LDR_physics
+AIR_KERMA_STRENGTH = 2.058e-08
+AIR_KERMA_STRENGTH_STD = 2e-12
+
 HEADER = """
 #                                                          #
 #                 Iodine 125 - Select Seed                 #
@@ -139,5 +143,3 @@ dv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumValues = 7 3.77 27.202 27
 uv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeightsUnscaled = 7 0.149 0.401 0.740 0.0683 0.132 0.0380 0.0668
 uv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeights = 0.626919 * So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeightsUnscaled
 """)
-
-
