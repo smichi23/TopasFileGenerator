@@ -14,5 +14,5 @@ setup(
     ],
     packages=find_packages(),
     # install_requires=['dicompyler-core', "grpm-uid"],
-    python_requires=">=3.8",
+    python_requires=">=3.8"
 )
