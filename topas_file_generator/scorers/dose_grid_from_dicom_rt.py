@@ -22,9 +22,9 @@ b:Ge/DoseGrid/IsParallel = "T"
 
 d:Sc/DoseOnRTGrid/OnlyIncludeParticlesWithInitialKEAbove : 5. keV
 s:Sc/DoseOnRTGrid/Quantity                   = "TrackLengthEstimator" 
-s:Sc/DoseOnRTGrid/InputFile             = "${data_path}"
+s:Sc/DoseOnRTGrid/InputFile                  = "${data_path}"
 s:Sc/DoseOnRTGrid/Component                  = "DoseGrid"
-sv:Sc/DoseOnRTGrid/Report                  = 2 "Sum" "Standard_Deviation"
+sv:Sc/DoseOnRTGrid/Report                    = 2 "Sum" "Standard_Deviation"
 b:Sc/DoseOnRTGrid/OutputToConsole            = "F"
 s:Sc/DoseOnRTGrid/IfOutputFileAlreadyExists  = "Increment"
 s:Sc/DoseOnRTGrid/OutputType                 = "${output_type}"

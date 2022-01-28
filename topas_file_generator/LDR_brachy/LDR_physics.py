@@ -4,7 +4,6 @@ LDR_BRACHY_PHYSICS = """
 # ====================================================== #
 s:Ge/World/Material     = "G4_WATER"
 sv:Ph/Default/Modules                  = 1 "g4em-livermore"
-d:Ph/Default/CutForElectron            = 1 cm
 b:Ph/Default/Auger                     = "F"
 b:Ph/Default/AugerCascade              = "F"
 b:Ph/Default/Fluorescence              = "T"
