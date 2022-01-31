@@ -20,7 +20,6 @@ d:Ge/DoseGrid/RotY               = ${roty} deg
 d:Ge/DoseGrid/RotZ               = ${rotz} deg
 b:Ge/DoseGrid/IsParallel = "T"
 
-d:Sc/DoseOnRTGrid/OnlyIncludeParticlesWithInitialKEAbove : 5. keV
 s:Sc/DoseOnRTGrid/Quantity                   = "TrackLengthEstimator" 
 s:Sc/DoseOnRTGrid/InputFile                  = "${data_path}"
 s:Sc/DoseOnRTGrid/Component                  = "DoseGrid"
