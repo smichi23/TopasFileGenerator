@@ -138,7 +138,7 @@ s:So/SelectSeedActiveSource${index}/Component                  = "SelectSeedRadi
 sc:So/SelectSeedActiveSource${index}/ActiveMaterial            = "MatRadioactiveLayer"
 s:So/SelectSeedActiveSource${index}/BeamParticle               = "gamma"
 ic:So/SelectSeedActiveSource${index}/NumberOfHistoriesInRun    = ${photon_per_seed}
-i:So/SelectSeedActiveSource${index}/MaxNumberOfPointsToSample  = 100000000
+i:So/SelectSeedActiveSource${index}/MaxNumberOfPointsToSample  = 1000000
 s:So/SelectSeedActiveSource${index}/BeamEnergySpectrumType     = "Discrete"
 
 #### I-125 SPECTRUM ####
