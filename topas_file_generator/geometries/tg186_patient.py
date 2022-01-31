@@ -4,7 +4,16 @@ TG186_PATIENT = Template(
     """
 ##### DICOM PATIENT #####
 s:Ge/PatientGroup/Type   = "Group"
-s:Ge/PatientGroup/Parent = "${parent}"
+s:Ge/PatientGroup/Parent = "World"
+d:Ge/World/HLX = ${hlx} mm # Half Length
+d:Ge/World/HLY = ${hly} mm
+d:Ge/World/HLZ = ${hlz} mm
+d:Ge/World/TransX = ${transx} mm
+d:Ge/World/TransY = ${transy} mm
+d:Ge/World/TransZ = ${transz} mm
+d:Ge/World/RotX = ${rotx} deg
+d:Ge/World/RotY = ${roty} deg
+d:Ge/World/RotZ = ${rotz} deg
 
 
 s:Ge/Patient/DataType  = "int"
