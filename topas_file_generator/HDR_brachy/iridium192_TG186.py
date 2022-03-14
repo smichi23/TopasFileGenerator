@@ -1,17 +1,5 @@
 from string import Template
 
-HEADER = """
-#                                                          #
-#                  TG186 Ir-192 source                     #
-#                                                          #
-#                                                          #
-#                Latest version - May 2021                 #
-#                Author: Francisco Berumen                 #
-#              Contact - fberumenm@gmail.com               #
-#       https://doi.org/10.1016/j.brachy.2020.12.007       #
-#                                                          #
-"""
-
 MATERIALS = """
 ##### Materials ######
 sv:Ma/CapsuleSteel/Components = 5 "Nickel" "Iron" "Manganese" "Chromium" "Silicon"
@@ -128,6 +116,7 @@ def iridium192_TG186(number_of_histories='100',
                      time_features=False):
     VOLUMETRIC_SOURCE = volumetric_source(number_of_histories, points_to_sample)
     GROUP_COMPONENT = group_component(trans_x, trans_y, trans_z, rot_x, rot_y, rot_z)
-    return HEADER + MATERIALS + VOLUMETRIC_SOURCE + GROUP_COMPONENT + SOURCE_GEOMETRY
+    return MATERIALS + VOLUMETRIC_SOURCE + GROUP_COMPONENT + SOURCE_GEOMETRY
+
 
 # print(iridium192_TG186(number_of_histories='100000',trans_z='234.0 cm'))
