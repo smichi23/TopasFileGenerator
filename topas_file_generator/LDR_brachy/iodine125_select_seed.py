@@ -1,23 +1,11 @@
 from string import Template
+import numpy as np
 
 # with LDR_physics FROM AUDRAN ET fRANCISCO
 AIR_KERMA_STRENGTH = 2.058e-08
 AIR_KERMA_STRENGTH_STD = 2e-12
 # FROM https://onlinelibrary-wiley-com.acces.bibl.ulaval.ca/doi/pdf/10.1002/%28SICI%291098-2388%28199705/06%2913%3A3%3C157%3A%3AAID-SSU2%3E3.0.CO%3B2-6 59.6 days
 MEAN_HALF_LIFE = 1430.4  # hours
-
-
-HEADER = """
-#                                                          #
-#                 Iodine 125 - Select Seed                 #
-#                                                          #
-#                                                          #
-#                Latest version - May 2021                 #
-#                Author: Francisco Berumen                 #
-#              Contact - fberumenm@gmail.com               #
-#       https://doi.org/10.1016/j.brachy.2020.12.007       #
-#                                                          #
-"""
 
 MATERIALS = """
 ##### MATERIAL DEFINITION ######
@@ -32,19 +20,19 @@ d:Ma/MatRadioactiveLayer/Density     = 5.64 g/cm3
 sv:Ma/MatSilverRod/Components = 1 "Silver"
 uv:Ma/MatSilverRod/Fractions  = 1 1
 d:Ma/MatSilverRod/Density     = 10.5 g/cm3
-
-iv:Gr/Color/transparentgray = 4 255 255 255 100
-iv:Gr/Color/transparentgray2 = 4 200 200 200 100
 """
 
-SEEDS = Template("""
+SEED_GEOMETRY_WITH_INDEX = Template("""
 s:Ge/SelectSeed${index}/Type              = "Group"
 s:Ge/SelectSeed${index}/Parent            = "World"
 b:Ge/SelectSeed${index}/IsParallel        = "True"
 s:Ge/SelectSeed${index}/ParallelWorldName = "SeedsWorld"
-d:Ge/SelectSeed${index}/TransX            = ${position_x} mm
-d:Ge/SelectSeed${index}/TransY            = ${position_y} mm
-d:Ge/SelectSeed${index}/TransZ            = ${position_z} mm
+d:Ge/SelectSeed${index}/TransX            = ${trans_x}
+d:Ge/SelectSeed${index}/TransY            = ${trans_y}
+d:Ge/SelectSeed${index}/TransZ            = ${trans_z}
+d:Ge/SelectSeed${index}/RotX              = ${rot_x}
+d:Ge/SelectSeed${index}/RotY              = ${rot_y}
+d:Ge/SelectSeed${index}/RotZ              = ${rot_z}
 
 ##### TITANIUM TUBE
 s:Ge/SelectSeedTitaniumTube${index}/Type         = "TsCylinder"
@@ -132,13 +120,22 @@ s:Ge/SelectSeedSilverRod${index}/Color        = "White"
 s:Ge/SelectSeedSilverRod${index}/DrawingStyle = "Solid"
 b:Ge/SelectSeedSilverRod${index}/IsParallel        = "True"
 s:Ge/SelectSeedSilverRod${index}/ParallelWorldName = "SeedsWorld"
+""")
 
+SEED_EXTRA_PARAMETERS_NO_INDEX = """
+sv:Ph/Default/LayeredMassGeometryWorlds =  1 "SeedsWorld"
+
+iv:Gr/Color/transparentgray = 4 255 255 255 100
+iv:Gr/Color/transparentgray2 = 4 200 200 200 100
+"""
+
+VOLUMETRIC_SOURCE_WITH_INDEX = Template("""
 s:So/SelectSeedActiveSource${index}/Type                       = "Volumetric"
 s:So/SelectSeedActiveSource${index}/Component                  = "SelectSeedRadioactiveLayer${index}"
 sc:So/SelectSeedActiveSource${index}/ActiveMaterial            = "MatRadioactiveLayer"
 s:So/SelectSeedActiveSource${index}/BeamParticle               = "gamma"
-ic:So/SelectSeedActiveSource${index}/NumberOfHistoriesInRun    = ${photon_per_seed}
-i:So/SelectSeedActiveSource${index}/MaxNumberOfPointsToSample  = 1000000
+ic:So/SelectSeedActiveSource${index}/NumberOfHistoriesInRun    = ${histories_per_seed}
+i:So/SelectSeedActiveSource${index}/MaxNumberOfPointsToSample  = 10000000
 s:So/SelectSeedActiveSource${index}/BeamEnergySpectrumType     = "Discrete"
 
 #### I-125 SPECTRUM ####
@@ -146,3 +143,41 @@ dv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumValues = 7 3.77 27.202 27
 uv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeightsUnscaled = 7 0.149 0.401 0.740 0.0683 0.132 0.0380 0.0668
 uv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeights = 0.626919 * So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeightsUnscaled
 """)
+
+
+def volumetric_source(histories_per_seed,index):
+    return VOLUMETRIC_SOURCE_WITH_INDEX.substitute(histories_per_seed=histories_per_seed, index=index)
+
+
+def phsp_source(histories_per_seed,index):
+    return "\nphsp test" + str(index)
+
+def iodine125_selectseed_multiseed(number_of_seeds, positions_in_cm_x, positions_in_cm_y, positions_in_cm_z, histories_per_seed = '100', phsp = False):
+    geometry_parameters_multiseed_with_index = ''
+    if phsp:
+        phsp_sources = ''
+        for index in range(number_of_seeds):
+            phsp_sources += phsp_source(histories_per_seed, index)
+            geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
+                                                                                            trans_x=str(positions_in_cm_x[index])+' cm',
+                                                                                            trans_y=str(positions_in_cm_y[index])+' cm',
+                                                                                            trans_z=str(positions_in_cm_z[index])+' cm',
+                                                                                            rot_x='0.0 deg',
+                                                                                            rot_y='0.0 deg',
+                                                                                            rot_z='0.0 deg')
+
+        return MATERIALS + geometry_parameters_multiseed_with_index + phsp_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+
+    else:
+        volumetric_sources = ''
+        for index in range(number_of_seeds):
+            volumetric_sources += volumetric_source(histories_per_seed,index)
+            geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
+                                                                                            trans_x=str(positions_in_cm_x[index])+' cm',
+                                                                                            trans_y=str(positions_in_cm_y[index])+' cm',
+                                                                                            trans_z=str(positions_in_cm_z[index])+' cm',
+                                                                                            rot_x='0.0 deg',
+                                                                                            rot_y='0.0 deg',
+                                                                                            rot_z='0.0 deg')
+
+        return MATERIALS + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
