@@ -114,9 +114,9 @@ def iridium192_TG186(number_of_histories='100',
                      rot_z='0.0 deg',
                      phsp=False,
                      time_features=False):
-    VOLUMETRIC_SOURCE = volumetric_source(number_of_histories, points_to_sample)
-    GROUP_COMPONENT = group_component(trans_x, trans_y, trans_z, rot_x, rot_y, rot_z)
-    return MATERIALS + VOLUMETRIC_SOURCE + GROUP_COMPONENT + SOURCE_GEOMETRY
+    volumetric_source_params = volumetric_source(number_of_histories, points_to_sample)
+    group_component_params = group_component(trans_x, trans_y, trans_z, rot_x, rot_y, rot_z)
+    return MATERIALS + volumetric_source_params + group_component_params + SOURCE_GEOMETRY
 
 
 # print(iridium192_TG186(number_of_histories='100000',trans_z='234.0 cm'))
