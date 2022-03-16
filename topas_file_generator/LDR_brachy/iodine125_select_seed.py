@@ -1,5 +1,4 @@
 from string import Template
-import numpy as np
 
 # with LDR_physics FROM AUDRAN ET fRANCISCO
 AIR_KERMA_STRENGTH = 2.058e-08
