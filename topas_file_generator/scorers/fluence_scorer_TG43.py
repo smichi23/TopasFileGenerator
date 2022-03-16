@@ -1,6 +1,6 @@
 from string import Template
 
-AIR_CELL_GEOMETRY = """
+AIR_CELL_GEOMETRY = Template("""
 s:Ge/AirCell/Type     = "TsBox"
 s:Ge/AirCell/Material = "Air"
 s:Ge/AirCell/Parent   = "World"
@@ -9,7 +9,7 @@ d:Ge/AirCell/HLY      = ${hly}
 d:Ge/AirCell/HLZ      = ${hlz}
 d:Ge/AirCell/TransY   = ${trans_y}
 s:Ge/AirCell/Color    = "White"
-"""
+""")
 
 FLUENCE_SCORER_TG43 = Template("""
 s:Sc/FluenceScorer/Quantity                   = "Fluence"
