@@ -24,6 +24,8 @@ sc:Sc/FluenceScorer/EBinEnergy                = "PreStep"
 sv:Sc/FluenceScorer/OnlyIncludeParticlesNamed = 1 "gamma"
 """)
 
+OUTPUT_FILENAME = Template("""s:Sc/FluenceScorer/OutputFile                 = ${output_filename}
+""")
 
 def geometry_to_score_fluence_TG43(hlx='1.35 cm',
                                    hly='0.025 cm',
@@ -48,7 +50,7 @@ def fluence_scorer_TG43 (energy_bins='355',
         energy_bins = '1379'
         energy_bin_min = '0 keV'
         energy_bin_max = '1379 keV'
-        return FLUENCE_SCORER_TG43.substitute(energy_bins=energy_bins, energy_bin_min=energy_bin_min, energy_bin_max=energy_bin_max)
+        return FLUENCE_SCORER_TG43.substitute(energy_bins=energy_bins, energy_bin_min=energy_bin_min,energy_bin_max=energy_bin_max)
 
     elif isotope == 'palladium103':
         energy_bins = '498'
@@ -57,7 +59,7 @@ def fluence_scorer_TG43 (energy_bins='355',
         return FLUENCE_SCORER_TG43.substitute(energy_bins=energy_bins, energy_bin_min=energy_bin_min, energy_bin_max=energy_bin_max)
 
     elif isotope == 'cesium131':
-        energy_bins = '35'
+        energy_bins = '350'
         energy_bin_min = '0 keV'
         energy_bin_max = '35 keV'
         return FLUENCE_SCORER_TG43.substitute(energy_bins=energy_bins, energy_bin_min=energy_bin_min, energy_bin_max=energy_bin_max)
@@ -66,9 +68,10 @@ def fluence_scorer_TG43 (energy_bins='355',
         return FLUENCE_SCORER_TG43.substitute(energy_bins=energy_bins, energy_bin_min=energy_bin_min, energy_bin_max=energy_bin_max)
 
 
-def air_kerma_strength_fluence_scorer_and_geometry_TG43 (mode='LDR', isotope='iodine125'):
+def air_kerma_strength_fluence_scorer_and_geometry_TG43 (mode='LDR', isotope='iodine125', output_filename='"fluence_in_air_cell"'):
     air_cell_geometry = geometry_to_score_fluence_TG43(mode=mode)
     fluence_scorer = fluence_scorer_TG43(isotope=isotope)
-    return air_cell_geometry + fluence_scorer
+    return air_cell_geometry + fluence_scorer + OUTPUT_FILENAME.substitute(output_filename=output_filename)
 
-# print(air_kerma_strength_fluence_scorer_and_geometry_TG43(mode='HDR',isotope='iridium192'))
+
+# print(air_kerma_strength_fluence_scorer_and_geometry_TG43(mode='HDR', isotope='iridium192'))
