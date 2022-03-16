@@ -20,8 +20,8 @@ SOURCE = iridium192_TG186(number_of_histories=10000)
 SCORER = air_kerma_strength_fluence_scorer_and_geometry_TG43(mode='HDR', isotope='iridium192', output_filename=OUTPUT_FILENAME)
 GRAPHICS = graphics(enable='"False"')
 
-parameters_to_visualize_the_source = WORLD + PHYSICS + SOURCE + SCORER + GRAPHICS
+parameters_for_simulation = WORLD + PHYSICS + SOURCE + SCORER + GRAPHICS
 
-save_topas_parameters_to_file(parameters_to_visualize_the_source, TOPAS_PARAMETERS_FILENAME)
+save_topas_parameters_to_file(parameters_for_simulation, TOPAS_PARAMETERS_FILENAME)
 
 run_topas(TOPAS_BINARY_PATH, TOPAS_PARAMETERS_FILENAME)
