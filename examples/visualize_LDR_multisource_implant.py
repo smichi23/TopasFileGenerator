@@ -1,6 +1,6 @@
 import numpy as np
 
-from topas_file_generator.LDR_brachy.iodine125_select_seed import *
+from topas_file_generator.LDR_brachy.iodine125_selectseed import *
 from topas_file_generator.LDR_brachy.cesium131_isoray_cs_1_rev2 import *
 
 from topas_file_generator.general_parameters_commands.world import *

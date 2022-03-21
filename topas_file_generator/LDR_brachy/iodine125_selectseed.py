@@ -1,4 +1,5 @@
 from string import Template
+import os
 
 # with LDR_physics FROM AUDRAN ET fRANCISCO
 AIR_KERMA_STRENGTH = 2.058e-08
@@ -143,21 +144,40 @@ uv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeightsUnscaled = 7 0.149
 uv:So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeights = 0.626919 * So/SelectSeedActiveSource${index}/BeamEnergySpectrumWeightsUnscaled
 """)
 
+PHSP_SOURCE_WITH_INDEX = Template("""
+##### PHASE SPACE SOURCE ######
+s:So/SelectSeedPhSp${index}/Type                            = "PhaseSpace"
+s:So/SelectSeedPhSp${index}/PhaseSpaceFileName              = ${phase_space_filename}
+s:So/SelectSeedPhSp${index}/Component                       = "SelectSeed${index}"
+b:So/SelectSeedPhSp${index}/PhaseSpaceIncludeEmptyHistories = "F"
+b:So/SelectSeedPhSp${index}/PhaseSpacePreCheck              = "F"
+#i:So/SelectSeedPhSp${index}/PhaseSpaceMultipleUse           = 0
+""")
+
 
 def volumetric_source(histories_per_seed,index):
     return VOLUMETRIC_SOURCE_WITH_INDEX.substitute(histories_per_seed=histories_per_seed, index=index)
 
 
-def phsp_source(histories_per_seed,index):
-    return "\nphsp test" + str(index)
+def phsp_source(phase_space_directory, index):
+    name_of_phsp_per_index = 'phase_space_select_seed' + '_{ind}'.format(ind=str(index))
+    topas_parameters_filename = '"'+os.path.join(phase_space_directory, name_of_phsp_per_index)+'"'
+    return PHSP_SOURCE_WITH_INDEX.substitute(phase_space_filename=topas_parameters_filename, index=index)
 
 
-def iodine125_selectseed_multiseed(number_of_seeds, positions_in_cm_x, positions_in_cm_y, positions_in_cm_z, histories_per_seed = '100', phsp = False):
+def iodine125_selectseed_multiseed(number_of_seeds,
+                                   positions_in_cm_x,
+                                   positions_in_cm_y,
+                                   positions_in_cm_z,
+                                   histories_per_seed='100',
+                                   phsp=False,
+                                   phase_space_directory='my_directory'):
+
     geometry_parameters_multiseed_with_index = ''
     if phsp:
         phsp_sources = ''
         for index in range(number_of_seeds):
-            phsp_sources += phsp_source(histories_per_seed, index)
+            phsp_sources += phsp_source(phase_space_directory, index)
             geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
                                                                                             trans_x=str(positions_in_cm_x[index])+' cm',
                                                                                             trans_y=str(positions_in_cm_y[index])+' cm',
@@ -181,3 +201,19 @@ def iodine125_selectseed_multiseed(number_of_seeds, positions_in_cm_x, positions
                                                                                             rot_z='0.0 deg')
 
         return MATERIALS + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+
+
+
+# import numpy as np
+# positions_in_cm_x = np.array([1, 2, -1, 0.5])
+# positions_in_cm_y = np.array([1, 0, 0, 0.5])
+# positions_in_cm_z = np.array([-1, -1, 1, 0.5])
+# phase_space_directory = PHASE_SPACE_DIRECTORY = '/home/fberumenm/topas_workdir/templates'
+# SOURCE = iodine125_selectseed_multiseed(number_of_seeds=4,
+#                                         positions_in_cm_x=positions_in_cm_x,
+#                                         positions_in_cm_y=positions_in_cm_y,
+#                                         positions_in_cm_z=positions_in_cm_z,
+#                                         phsp=True,
+#                                         phase_space_directory = phase_space_directory)
+#
+# print(SOURCE)
