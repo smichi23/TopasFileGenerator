@@ -16,7 +16,7 @@ i:Gr/View/WindowSizeY = ${window_size_y}
 
 def graphics(enable='"True"',
              zoom='75.0',
-             phi_angle='20 deg',
+             phi_angle='0 deg',
              theta_angle='90 deg',
              include_axes='"True"',
              axes_size='5 mm',
