@@ -1,3 +1,4 @@
+import os
 from string import Template
 
 PHASE_SPACE_SCORER = Template("""
@@ -19,7 +20,7 @@ b:Sc/${component_name}/IncludeCreatorProcess      = ${include_creator_process}
 b:Sc/${component_name}/IncludeVertexInfo          = ${include_vertex_info}
 b:Sc/${component_name}/IncludeSeed                = ${include_seed}
 sv:Sc/${component_name}/OnlyIncludeParticlesNamed = 1 "gamma"
-s:Sc/${component_name}/IfOutputFileAlreadyExists  = "Increment"
+s:Sc/${component_name}/IfOutputFileAlreadyExists  = "Overwrite"
 """)
 
 
@@ -53,22 +54,31 @@ def phase_space_scorer(component_name,
                                          include_seed=include_seed)
 
 
-def phase_space_scorer_select_seed():
+def get_phase_space_paths(dir_name, phase_space_filename='phase_space_select_seed'):
+    phase_space_cylinder = os.path.join(dir_name, phase_space_filename+'_cylinder_temp')
+    phase_space_cap_left = os.path.join(dir_name, phase_space_filename+'_cap_left_temp')
+    phase_space_cap_right = os.path.join(dir_name, phase_space_filename+'_cap_right_temp')
+    return phase_space_cylinder,phase_space_cap_left,phase_space_cap_right
+
+
+def phase_space_scorer_select_seed(dir_to_save_phsp):
+    phsp_cylinder_path, phsp_cap_left, phsp_cap_right = get_phase_space_paths(dir_to_save_phsp)
     phase_space_cylinder = phase_space_scorer(component_name='PhaseSpaceAtCylinder',
                                               surface='"SelectSeedTitaniumTube0/OuterCurvedSurface"',
-                                              output_filename='"phase_space_select_seed"')
+                                              output_filename='"'+phsp_cylinder_path+'"')
 
     phase_space_cap_left = phase_space_scorer(component_name='PhaseSpaceAtCapLeft',
                                               surface='"SelectSeedTitaniumCapL0/OuterCurvedSurface"',
-                                              output_filename='"temp_file_phase_space_select_seed_cap_left"')
+                                              output_filename='"'+phsp_cap_left+'"')
 
     phase_space_cap_right = phase_space_scorer(component_name='PhaseSpaceAtCapRight',
                                                surface='"SelectSeedTitaniumCapR0/OuterCurvedSurface"',
-                                               output_filename='"temp_file_phase_space_select_seed_cap_right"')
+                                               output_filename='"'+phsp_cap_right+'"')
 
     return phase_space_cylinder + phase_space_cap_left + phase_space_cap_right
 
 
-# print(phase_space_scorer_select_seed())
+# DIRECTORY_TO_SAVE_PHASE_SPACE = '/home/fberumenm/topas_workdir/templates'
+# print(phase_space_scorer_select_seed(DIRECTORY_TO_SAVE_PHASE_SPACE))
 
 
