@@ -151,7 +151,6 @@ s:So/SelectSeedPhSp${index}/PhaseSpaceFileName              = ${phase_space_file
 s:So/SelectSeedPhSp${index}/Component                       = "SelectSeed${index}"
 b:So/SelectSeedPhSp${index}/PhaseSpaceIncludeEmptyHistories = "F"
 b:So/SelectSeedPhSp${index}/PhaseSpacePreCheck              = "F"
-#i:So/SelectSeedPhSp${index}/PhaseSpaceMultipleUse           = 0
 """)
 
 
