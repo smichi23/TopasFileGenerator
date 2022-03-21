@@ -101,24 +101,24 @@ s:Ge/GoldCylinder${index}/ParallelWorldName = "SeedsWorld"
 #Pure Pyrex housing
 #====================
 
-#s:Ge/PurePyrexHousing${index}/Type         = "TsCylinder"
-#s:Ge/PurePyrexHousing${index}/Parent       = "ArgonFilling${index}"
-#s:Ge/PurePyrexHousing${index}/Material     = "PurePyrex"
-#d:Ge/PurePyrexHousing${index}/RMin         = 0.15 mm
-#d:Ge/PurePyrexHousing${index}/RMax         = 0.2 mm
-#d:Ge/PurePyrexHousing${index}/SPhi         = 0. deg
-#d:Ge/PurePyrexHousing${index}/DPhi         = 360. deg
-#d:Ge/PurePyrexHousing${index}/HL           = 2 mm
-#d:Ge/PurePyrexHousing${index}/TransX       = 0. mm
-#d:Ge/PurePyrexHousing${index}/TransY       = 0. mm
-#d:Ge/PurePyrexHousing${index}/TransZ       = 0. mm
-#d:Ge/PurePyrexHousing${index}/RotX         = 0. deg
-#d:Ge/PurePyrexHousing${index}/RotY         = 0. deg
-#d:Ge/PurePyrexHousing${index}/RotZ         = 0. deg
-#s:Ge/PurePyrexHousing${index}/DrawingStyle = "FullWireFrame"
-#s:Ge/PurePyrexHousing${index}/Color        = "purple"
-#b:Ge/PurePyrexHousing${index}/IsParallel   = "True"
-#s:Ge/PurePyrexHousing${index}/ParallelWorldName = "SeedsWorld"
+s:Ge/PurePyrexHousing${index}/Type         = "TsCylinder"
+s:Ge/PurePyrexHousing${index}/Parent       = "ArgonFilling${index}"
+s:Ge/PurePyrexHousing${index}/Material     = "PurePyrex"
+d:Ge/PurePyrexHousing${index}/RMin         = 0.15 mm
+d:Ge/PurePyrexHousing${index}/RMax         = 0.2 mm
+d:Ge/PurePyrexHousing${index}/SPhi         = 0. deg
+d:Ge/PurePyrexHousing${index}/DPhi         = 360. deg
+d:Ge/PurePyrexHousing${index}/HL           = 2 mm
+d:Ge/PurePyrexHousing${index}/TransX       = 0. mm
+d:Ge/PurePyrexHousing${index}/TransY       = 0. mm
+d:Ge/PurePyrexHousing${index}/TransZ       = 0. mm
+d:Ge/PurePyrexHousing${index}/RotX         = 0. deg
+d:Ge/PurePyrexHousing${index}/RotY         = 0. deg
+d:Ge/PurePyrexHousing${index}/RotZ         = 0. deg
+s:Ge/PurePyrexHousing${index}/DrawingStyle = "FullWireFrame"
+s:Ge/PurePyrexHousing${index}/Color        = "purple"
+b:Ge/PurePyrexHousing${index}/IsParallel   = "True"
+s:Ge/PurePyrexHousing${index}/ParallelWorldName = "SeedsWorld"
 
 #==========================
 #Radioactive Pyrex cylinder
@@ -172,7 +172,7 @@ def volumetric_source(histories_per_seed,index):
 
 
 def phsp_source(histories_per_seed,index):
-    return "\nphsp test" + str(index)
+    return "\nphsp for this source model needs to be implemented" + str(index)
 
 
 def cesium131_isoray_cs1_rev2_multiseed(number_of_seeds, positions_in_cm_x, positions_in_cm_y, positions_in_cm_z, histories_per_seed = '100', phsp = False):
