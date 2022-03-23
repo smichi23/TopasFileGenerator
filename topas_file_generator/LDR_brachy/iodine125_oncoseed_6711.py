@@ -308,7 +308,7 @@ def volumetric_source(histories_per_seed,index):
 
 
 def phsp_source(phase_space_directory, index):
-    name_of_phsp_per_index = 'phase_space_select_seed' + '_{ind}'.format(ind=str(index))
+    name_of_phsp_per_index = 'phase_space_oncoseed' + '_{ind}'.format(ind=str(index))
     topas_parameters_filename = '"'+os.path.join(phase_space_directory, name_of_phsp_per_index)+'"'
     return PHSP_SOURCE_WITH_INDEX.substitute(phase_space_filename=topas_parameters_filename, index=index)
 
