@@ -1,6 +1,6 @@
 from string import Template
 
-VIEW= Template("""
+VIEW = Template("""
 ##### Graphics #####
 b:Gr/Enable           = ${enable}
 s:Gr/View/Type        = "OpenGL"
@@ -14,14 +14,34 @@ i:Gr/View/WindowSizeY = ${window_size_y}
 """)
 
 
-def graphics(enable='"True"',
-             zoom='75.0',
-             phi_angle='0 deg',
-             theta_angle='90 deg',
-             include_axes='"True"',
-             axes_size='5 mm',
-             window_size_x='900',
-             window_size_y='900'):
-    return VIEW.substitute(enable=enable,zoom=zoom,phi_angle=phi_angle,theta_angle=theta_angle,include_axes=include_axes,axes_size=axes_size,window_size_x=window_size_x,window_size_y=window_size_y)
+def graphics(enable: str = '"True"',
+             zoom: float = 75.0,
+             phi_angle: str = '0 deg',
+             theta_angle: str = '90 deg',
+             include_axes: str = '"True"',
+             axes_size: str = '5 mm',
+             window_size_x: int = 900,
+             window_size_y: int = 900) -> str:
+    """
+    Create the parameters to enable the TOPAS viewer and visualize geometries.
 
-#print(graphics())
+    :param enable: enable TOPAS viewer
+    :param zoom: value to adjust zoom
+    :param phi_angle: value to adjust the polar angle (inclination)
+    :param theta_angle: value to adjust the azimuthal view (horizontal)
+    :param include_axes: boolean to include reference axes
+    :param axes_size: value to change the size of axes
+    :param window_size_x: horizontal size of viewer window
+    :param window_size_y: vertical size of viewer window
+    :return: string with TOPAS viewer parameters
+    """
+
+    viewer_params = VIEW.substitute(enable=enable,
+                                    zoom=zoom,
+                                    phi_angle=phi_angle,
+                                    theta_angle=theta_angle,
+                                    include_axes=include_axes,
+                                    axes_size=axes_size,
+                                    window_size_x=window_size_x,
+                                    window_size_y=window_size_y)
+    return viewer_params

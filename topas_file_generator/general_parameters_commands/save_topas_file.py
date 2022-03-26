@@ -1,13 +1,14 @@
 import os
 
 
-def save_topas_parameters_to_file(topas_parameters:str, filename:str):
+def save_parameters_to_file(parameters: str, filename: str) -> None:
+    """
+    Save the TOPAS parameters to a given file. It can be used as a general method to save a string as a file.
+
+    :param parameters: string containing the parameters for the simulation, it can also be a general string
+    :param filename: full path of the filename that will be saved
+    :return: None
+    """
     with open(filename, "w") as text_file:
-        text_file.write(topas_parameters)
-    return print('File with TOPAS parameters was created: ',os.path.exists(filename), '\nSize of file in bytes: ', os.path.getsize(filename))
-
-
-# from topas_file_generator.HDR_brachy.iridium192_TG186 import *
-# topas_parameters = iridium192_TG186(number_of_histories='100000', trans_z='234.0 cm')
-# filename = '/Users/fberumen/Documents/topas_workdir/templates/test.txt'
-# save_topas_parameters_to_file(topas_parameters,filename)
+        text_file.write(parameters)
+    print('File', filename, 'was created: ', os.path.exists(filename))

@@ -63,7 +63,7 @@ def score_and_merge_phase_space(source_model,
 
     parameters_for_simulation = overall_control_params + world_params + physics_params + source_params + scorer_params + graphics_params
 
-    save_topas_parameters_to_file(parameters_for_simulation, topas_parameters_filename)
+    save_parameters_to_file(parameters_for_simulation, topas_parameters_filename)
 
     run_topas(topas_binary_path, topas_parameters_filename)
 

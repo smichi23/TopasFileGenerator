@@ -40,18 +40,28 @@ i:Ts/MaxStepNumber              = ${max_step_number}
 """)
 
 
-def overall_control_parameters(seed='1',
-                               number_of_threads='0',
-                               pause_before_quit='"False"',
-                               show_history_count_at_interval='1000',
-                               include_time_in_history_count='"True"',
-                               max_step_number='100000000'):
-    return OVERALL_CONTROL_REDUCED_LIST.substitute(seed=seed,
-                                                   number_of_threads=number_of_threads,
-                                                   pause_before_quit=pause_before_quit,
-                                                   show_history_count_at_interval=show_history_count_at_interval,
-                                                   include_time_in_history_count=include_time_in_history_count,
-                                                   max_step_number=max_step_number)
+def overall_control_parameters(seed: int = 1,
+                               number_of_threads: int = 0,
+                               pause_before_quit: str = '"False"',
+                               show_history_count_at_interval: int = 1000,
+                               include_time_in_history_count: str = '"True"',
+                               max_step_number: int = 100000000) -> str:
+    """
+    Create the overall control parameters (Ts) to manage the simulation settings.
 
+    :param seed: value to control the seed number of the MC simulation
+    :param number_of_threads: set the number of threads for the simulation, set to 0 to use all available threads
+    :param pause_before_quit: TOPAS does not quit after finishing the simulation
+    :param show_history_count_at_interval: interval to show history count instead of a one-by-one basis
+    :param include_time_in_history_count: the local machine time is reported for reported histories
+    :param max_step_number: number of steps before a track is killed by TOPAS
+    :return: string with TOPAS overall control parameters
+    """
 
-#print(overall_control_parameters())
+    overall_control_params = OVERALL_CONTROL_REDUCED_LIST.substitute(seed=seed,
+                                                                     number_of_threads=number_of_threads,
+                                                                     pause_before_quit=pause_before_quit,
+                                                                     show_history_count_at_interval=show_history_count_at_interval,
+                                                                     include_time_in_history_count=include_time_in_history_count,
+                                                                     max_step_number=max_step_number)
+    return overall_control_params

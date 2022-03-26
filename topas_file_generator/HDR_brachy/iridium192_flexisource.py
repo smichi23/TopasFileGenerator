@@ -59,7 +59,6 @@ s:Ge/CenterStainlessSteelCylinder/DrawingStyle = "FullWireFrame"
 b:Ge/CenterStainlessSteelCylinder/IsParallel   = "True"
 s:Ge/CenterStainlessSteelCylinder/ParallelWorldName = "SourceWorld"
 
-
 s:Ge/AirFilling/Type         = "TsCylinder"
 s:Ge/AirFilling/Parent       = "CenterStainlessSteelCylinder"
 s:Ge/AirFilling/Material     = "G4_AIR"
@@ -202,8 +201,15 @@ iv:Tf/HistoriesProportionalToDwellTimes/Values  = ${number_of_dwells} ${historie
 """)
 
 
-def volumetric_source(number_of_histories):
-    return VOLUMETRIC_SOURCE.substitute(number_of_histories=number_of_histories)
+def volumetric_source(number_of_histories: int) -> str:
+    """
+    Generates the string with the TOPAS volumetric source parameters
+    :param number_of_histories:
+    :return: string with the volumetric source
+    """
+
+    volumetric_source_params = VOLUMETRIC_SOURCE.substitute(number_of_histories=number_of_histories)
+    return volumetric_source_params
 
 
 def group_component(trans_x, trans_y, trans_z, rot_x, rot_y, rot_z):

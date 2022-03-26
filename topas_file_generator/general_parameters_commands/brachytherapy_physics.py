@@ -41,12 +41,23 @@ b:Ph/Default/DeexcitationIgnoreCut = ${deexcitation_ignore_cut}
 """)
 
 
-def brachytherapy_physics_tle(modules='1 "g4em-livermore"',
-                              cut_for_electron='10 cm',
-                              fluorescence='"True"',
-                              deexcitation_ignore_cut='"True"'):
+def brachytherapy_physics_tle(modules: str = '1 "g4em-livermore"',
+                              cut_for_electron: str = '10 cm',
+                              fluorescence: str = '"True"',
+                              deexcitation_ignore_cut: str = '"True"') -> str:
+    """
+    Create the TOPAS parameters of the physics used for brachytherapy simulations
+    considering the track-length estimator (TLE) for dose scoring.
 
-    return BRACHYTHERAPY_PHYSICS_TLE.substitute(modules=modules, cut_for_electron=cut_for_electron, fluorescence=fluorescence, deexcitation_ignore_cut=deexcitation_ignore_cut)
+    :param modules: physics modules to be loaded by TOPAS
+    :param cut_for_electron: range to consider local energy deposition by electrons
+    :param fluorescence: enable fluorescence processes
+    :param deexcitation_ignore_cut: True if fluorescence is enabled
+    :return: string with TOPAS physics parameters
+    """
 
-
-# print(brachytherapy_physics_tle())
+    brachytherapy_physics_tle_params = BRACHYTHERAPY_PHYSICS_TLE.substitute(modules=modules,
+                                                                            cut_for_electron=cut_for_electron,
+                                                                            fluorescence=fluorescence,
+                                                                            deexcitation_ignore_cut=deexcitation_ignore_cut)
+    return brachytherapy_physics_tle_params

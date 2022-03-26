@@ -35,7 +35,7 @@ def create_header_from_template(directory, filename, histories, reached, scored,
                                                     nb_gamma=nb_gamma,
                                                     min_ke_gamma=min_ke_gamma,
                                                     max_ke_gamma=max_ke_gamma)
-    save_topas_parameters_to_file(header, os.path.join(directory, filename))
+    save_parameters_to_file(header, os.path.join(directory, filename))
     return
 
 

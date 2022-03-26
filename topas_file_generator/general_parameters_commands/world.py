@@ -9,11 +9,21 @@ s:Ge/World/Material = ${world_material}
 """)
 
 
-def world(hlx='25 cm',
-          hly='25 cm',
-          hlz='25 cm',
-          world_material='"G4_WATER"'):
-    return WORLD.substitute(hlx=hlx, hly=hly, hlz=hlz, world_material=world_material)
+def world(hlx: str = '25 cm',
+          hly: str = '25 cm',
+          hlz: str = '25 cm',
+          world_material: str = '"G4_WATER"') -> str:
+    """
+    Create the TOPAS parameters of the world. Users can use their own world size and material.
 
-# print(world())
-
+    :param hlx: half-length in the x direction
+    :param hly: half-length in the y direction
+    :param hlz: half-length in the z direction
+    :param world_material: material of the world
+    :return: string with TOPAS world parameters
+    """
+    world_params = WORLD.substitute(hlx=hlx,
+                                    hly=hly,
+                                    hlz=hlz,
+                                    world_material=world_material)
+    return world_params
