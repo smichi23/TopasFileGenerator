@@ -22,9 +22,19 @@ uv:Ma/MatSilverRod/Fractions  = 1 1
 d:Ma/MatSilverRod/Density     = 10.5 g/cm3
 """
 
+GROUP_OF_SEEDS_GROUP_COMPONENT = Template("""
+s:Ge/GroupOfSeeds/Type              = "Group"
+s:Ge/GroupOfSeeds/Parent            = ${parent}
+b:Ge/GroupOfSeeds/IsParallel        = "True"
+s:Ge/GroupOfSeeds/ParallelWorldName = "SeedsWorld"
+d:Ge/GroupOfSeeds/TransX            = ${group_trans_x}
+d:Ge/GroupOfSeeds/TransY            = ${group_trans_y}
+d:Ge/GroupOfSeeds/TransZ            = ${group_trans_z}
+""")
+
 SEED_GEOMETRY_WITH_INDEX = Template("""
 s:Ge/SelectSeed${index}/Type              = "Group"
-s:Ge/SelectSeed${index}/Parent            = "World"
+s:Ge/SelectSeed${index}/Parent            = "GroupOfSeeds"
 b:Ge/SelectSeed${index}/IsParallel        = "True"
 s:Ge/SelectSeed${index}/ParallelWorldName = "SeedsWorld"
 d:Ge/SelectSeed${index}/TransX            = ${trans_x}
@@ -154,6 +164,14 @@ b:So/SelectSeedPhSp${index}/PhaseSpacePreCheck              = "F"
 """)
 
 
+def group_component_seeds(parent, group_trans_x_in_cm, group_trans_y_in_cm, group_trans_z_in_cm):
+    group_component_seeds_params = GROUP_OF_SEEDS_GROUP_COMPONENT.substitute(parent=parent,
+                                                                             group_trans_x=group_trans_x_in_cm,
+                                                                             group_trans_y=group_trans_y_in_cm,
+                                                                             group_trans_z=group_trans_z_in_cm)
+    return group_component_seeds_params
+
+
 def volumetric_source(histories_per_seed,index):
     return VOLUMETRIC_SOURCE_WITH_INDEX.substitute(histories_per_seed=histories_per_seed, index=index)
 
@@ -165,13 +183,21 @@ def phsp_source(phase_space_directory, index):
 
 
 def iodine125_selectseed_multiseed(number_of_seeds,
+                                   group_trans_x_in_cm,
+                                   group_trans_y_in_cm,
+                                   group_trans_z_in_cm,
                                    positions_in_cm_x,
                                    positions_in_cm_y,
                                    positions_in_cm_z,
+                                   parent='"World"',
                                    histories_per_seed='100',
                                    phsp=False,
                                    phase_space_directory='my_directory'):
 
+    group_component_params = group_component_seeds(parent=parent,
+                                                   group_trans_x_in_cm=str(group_trans_x_in_cm)+' cm',
+                                                   group_trans_y_in_cm=str(group_trans_y_in_cm)+' cm',
+                                                   group_trans_z_in_cm=str(group_trans_z_in_cm)+' cm')
     geometry_parameters_multiseed_with_index = ''
     if phsp:
         phsp_sources = ''
@@ -185,7 +211,7 @@ def iodine125_selectseed_multiseed(number_of_seeds,
                                                                                             rot_y='0.0 deg',
                                                                                             rot_z='0.0 deg')
 
-        return MATERIALS + geometry_parameters_multiseed_with_index + phsp_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+        return MATERIALS + group_component_params + geometry_parameters_multiseed_with_index + phsp_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
 
     else:
         volumetric_sources = ''
@@ -199,7 +225,7 @@ def iodine125_selectseed_multiseed(number_of_seeds,
                                                                                             rot_y='0.0 deg',
                                                                                             rot_z='0.0 deg')
 
-        return MATERIALS + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+        return MATERIALS + group_component_params + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
 
 
 
