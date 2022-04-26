@@ -42,3 +42,66 @@ iv:Ge/Patient/MaterialTagNumbers = ${tag_numbers}
 sv:Ge/Patient/MaterialNames = ${material_names}
 ####
 """)
+
+
+DICOM_PATIENT = Template("""
+##### DICOM PATIENT ##### 
+s:Ge/PatientGroup/Type   = "Group"
+s:Ge/PatientGroup/Parent = "World"
+
+s:Ge/Patient/Parent = "PatientGroup"
+s:Ge/Patient/Material = "G4_WATER"
+d:Ge/Patient/TransX   = 0. mm
+d:Ge/Patient/TransY   = 0. mm
+d:Ge/Patient/TransZ   = 0. mm
+d:Ge/Patient/RotX     = 0. deg #180. deg
+d:Ge/Patient/RotY     = 0. deg
+d:Ge/Patient/RotZ     = 0. deg
+
+s:Ge/Patient/Type                = "TsDicomPatient"
+s:Ge/Patient/DicomDirectory      = "/Users/fberumen/Documents/topas_workdir/FilesForJPerl/LDR_implant/CTstructure"
+sv:Ge/Patient/DicomModalityTags  = 1 "CT"
+b:Ge/Patient/IgnoreInconsistentFrameOfReferenceUID = "F"
+
+#### TG186 Material Assignment
+s:Ge/Patient/ImagingToMaterialConverter = "MaterialTagNumber"
+
+sv:Ma/ICRU46AverageSoftTissueMale/Components = 9 "Hydrogen" "Carbon" "Nitrogen" "Oxygen" "Sodium" "Phosphorus" "Sulfur" "Chlorine" "Potassium"
+uv:Ma/ICRU46AverageSoftTissueMale/Fractions  = 9 0.105 0.256 0.027 0.602 0.001 0.002 0.003 0.002 0.002
+d:Ma/ICRU46AverageSoftTissueMale/Density     = 1.03 g/cm3
+
+sv:Ma/ICRU46UrinaryBladderFilled/Components = 9 "Hydrogen" "Carbon" "Nitrogen" "Oxygen" "Sodium" "Phosphorus" "Sulfur" "Chlorine" "Potassium"
+uv:Ma/ICRU46UrinaryBladderFilled/Fractions  = 9 0.108 0.035 0.015 0.830 0.003 0.001 0.001 0.005 0.002
+d:Ma/ICRU46UrinaryBladderFilled/Density     = 1.03 g/cm3
+
+sv:Ma/TG186Prostate/Components = 8 "Hydrogen" "Carbon" "Nitrogen" "Oxygen" "Sodium" "Phosphorus" "Sulfur" "Potassium"
+uv:Ma/TG186Prostate/Fractions  = 8 0.105 0.089 0.025 0.774 0.002 0.001 0.002 0.002
+d:Ma/TG186Prostate/Density     = 1.04 g/cm3
+
+sv:Ma/TG186MeanMaleSoftTissue/Components = 9 "Hydrogen" "Carbon" "Nitrogen" "Oxygen" "Sodium" "Phosphorus" "Sulfur" "Chlorine" "Potassium"
+uv:Ma/TG186MeanMaleSoftTissue/Fractions  = 9 0.105 0.256 0.027 0.602 0.001 0.002 0.003 0.002 0.002
+d:Ma/TG186MeanMaleSoftTissue/Density     = 1.03 g/cm3
+
+# 0: body
+# 1: bladder
+# 2: rectum
+# 3: prostate
+# 4: urethra
+
+iv:Ge/Patient/MaterialTagNumbers = 5 0 1 2 3 4
+sv:Ge/Patient/MaterialNames = 5 "ICRU46AverageSoftTissueMale" "ICRU46UrinaryBladderFilled" "Air"  "TG186Prostate" "TG186MeanMaleSoftTissue"
+
+s:Ma/ICRU46AverageSoftTissueMale/DefaultColor = "blue"
+s:Ma/ICRU46UrinaryBladderFilled/DefaultColor  = "yellow"
+s:Ma/TG186MeanMaleSoftTissue/DefaultColor     = "white"
+s:Ma/Air/DefaultColor                         = "green"
+s:Ma/TG186Prostate/DefaultColor               = "red"
+
+i:Gr/ShowOnlyOutlineIfVoxelCountExceeds = 1000000000
+iv:Ge/Patient/ShowSpecificSlicesZ = 1 20
+""")
+
+
+def patient_params():
+    return DICOM_PATIENT.substitute()
+
