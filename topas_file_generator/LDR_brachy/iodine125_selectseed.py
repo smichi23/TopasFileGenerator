@@ -1,5 +1,6 @@
 from string import Template
 import os
+import random
 
 # with LDR_physics FROM AUDRAN ET fRANCISCO
 AIR_KERMA_STRENGTH = 2.058e-08
@@ -176,23 +177,30 @@ def volumetric_source(histories_per_seed,index):
     return VOLUMETRIC_SOURCE_WITH_INDEX.substitute(histories_per_seed=histories_per_seed, index=index)
 
 
-def phsp_source(phase_space_directory, index):
-    name_of_phsp_per_index = 'phase_space_selectseed' + '_{ind}'.format(ind=str(index))
-    topas_parameters_filename = '"'+os.path.join(phase_space_directory, name_of_phsp_per_index)+'"'
+def phsp_source(phase_space_directory, index, random_choice=False, nb_of_phase_spaces=120):
+    if random_choice:
+        phsp_file_number = random.randint(0, nb_of_phase_spaces-1)
+        name_of_phsp_per_index = 'phase_space_selectseed' + '_{ind}'.format(ind=str(phsp_file_number))
+        topas_parameters_filename = '"' + os.path.join(phase_space_directory, name_of_phsp_per_index) + '"'
+
+    else:
+        name_of_phsp_per_index = 'phase_space_selectseed' + '_{ind}'.format(ind=str(index))
+        topas_parameters_filename = '"'+os.path.join(phase_space_directory, name_of_phsp_per_index)+'"'
     return PHSP_SOURCE_WITH_INDEX.substitute(phase_space_filename=topas_parameters_filename, index=index)
 
 
 def iodine125_selectseed_multiseed(number_of_seeds,
-                                   group_trans_x_in_cm,
-                                   group_trans_y_in_cm,
-                                   group_trans_z_in_cm,
                                    positions_in_cm_x,
                                    positions_in_cm_y,
                                    positions_in_cm_z,
+                                   group_trans_x_in_cm=0,
+                                   group_trans_y_in_cm=0,
+                                   group_trans_z_in_cm=0,
                                    parent='"World"',
                                    histories_per_seed='100',
                                    phsp=False,
-                                   phase_space_directory='my_directory'):
+                                   phase_space_directory='my_directory',
+                                   random_phsp_choice=False):
 
     group_component_params = group_component_seeds(parent=parent,
                                                    group_trans_x_in_cm=str(group_trans_x_in_cm)+' cm',
@@ -202,7 +210,12 @@ def iodine125_selectseed_multiseed(number_of_seeds,
     if phsp:
         phsp_sources = ''
         for index in range(number_of_seeds):
-            phsp_sources += phsp_source(phase_space_directory, index)
+
+            if random_phsp_choice:
+                phsp_sources += phsp_source(phase_space_directory, index, random_choice=True)
+            else:
+                phsp_sources += phsp_source(phase_space_directory, index)
+
             geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
                                                                                             trans_x=str(positions_in_cm_x[index])+' cm',
                                                                                             trans_y=str(positions_in_cm_y[index])+' cm',
