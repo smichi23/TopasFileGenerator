@@ -177,7 +177,7 @@ def volumetric_source(histories_per_seed,index):
     return VOLUMETRIC_SOURCE_WITH_INDEX.substitute(histories_per_seed=histories_per_seed, index=index)
 
 
-def phsp_source(phase_space_directory, index, random_choice=False, nb_of_phase_spaces=120):
+def phsp_source(phase_space_directory, index, random_choice=False, nb_of_phase_spaces=100):
     if random_choice:
         phsp_file_number = random.randint(0, nb_of_phase_spaces-1)
         name_of_phsp_per_index = 'phase_space_selectseed' + '_{ind}'.format(ind=str(phsp_file_number))
