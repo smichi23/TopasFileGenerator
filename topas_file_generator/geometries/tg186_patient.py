@@ -1,11 +1,10 @@
 from string import Template
 
-TG186_PATIENT = Template(
-    """
+TG186_PATIENT = Template("""
 ##### DICOM PATIENT #####
 s:Ge/PatientGroup/Type   = "Group"
 s:Ge/PatientGroup/Parent = "World"
-d:Ge/World/HLX = ${hlx} mm # Half Length
+d:Ge/World/HLX       = ${hlx} mm # Half Length
 d:Ge/World/HLY = ${hly} mm
 d:Ge/World/HLZ = ${hlz} mm
 d:Ge/World/TransX = ${transx} mm
@@ -37,7 +36,6 @@ dv:Ge/Patient/VoxelSizeZ       = 1 ${voxel_size_z} mm
 
 #### TG186 Material Assignment
 s:Ge/Patient/ImagingToMaterialConverter = "MaterialTagNumber"
-
 iv:Ge/Patient/MaterialTagNumbers = ${tag_numbers}
 sv:Ge/Patient/MaterialNames = ${material_names}
 ####
@@ -103,5 +101,5 @@ iv:Ge/Patient/ShowSpecificSlicesZ = 1 20
 
 
 def patient_params():
-    return DICOM_PATIENT.substitute()
+    return DICOM_PATIENT
 
