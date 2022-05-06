@@ -40,12 +40,12 @@ i:Ts/MaxStepNumber              = ${max_step_number}
 """)
 
 
-def overall_control_parameters(seed: int = 1,
-                               number_of_threads: int = 0,
+def overall_control_parameters(seed: str = '1',
+                               number_of_threads: str = '0',
                                pause_before_quit: str = '"False"',
-                               show_history_count_at_interval: int = 1000,
+                               show_history_count_at_interval: str = '1000',
                                include_time_in_history_count: str = '"True"',
-                               max_step_number: int = 100000000) -> str:
+                               max_step_number: str = '100000000') -> str:
     """
     Create the overall control parameters (Ts) to manage the simulation settings.
 

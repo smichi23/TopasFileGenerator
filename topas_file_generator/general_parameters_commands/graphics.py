@@ -15,13 +15,13 @@ i:Gr/View/WindowSizeY = ${window_size_y}
 
 
 def graphics(enable: str = '"True"',
-             zoom: float = 75.0,
+             zoom: str = '75.0',
              phi_angle: str = '0 deg',
              theta_angle: str = '90 deg',
              include_axes: str = '"True"',
              axes_size: str = '5 mm',
-             window_size_x: int = 900,
-             window_size_y: int = 900) -> str:
+             window_size_x: str = '900',
+             window_size_y: str = '900') -> str:
     """
     Create the parameters to enable the TOPAS viewer and visualize geometries.
 

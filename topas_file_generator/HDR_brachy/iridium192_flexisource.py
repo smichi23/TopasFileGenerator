@@ -182,12 +182,12 @@ EXTRA_PARAMETERS = """
 sv:Ph/Default/LayeredMassGeometryWorlds = 1 "SourceWorld"
 """
 
-TIMELINE_PARAMETERS=Template("""
+TIMELINE_PARAMETERS = Template("""
 d:Tf/TimelineEnd = ${number_of_dwells} ms
 i:Tf/NumberOfSequentialTimes = ${number_of_dwells}
 """)
 
-TIME_FEATURES = Template("""
+TIME_FEATURES_POSITIONS = Template("""
 s:Tf/${parameter_name}/Function           = "Step"
 dv:Tf/${parameter_name}/Times             = ${number_of_dwells} ${timeline_times} ms
 dv:Tf/${parameter_name}/Values            = ${number_of_dwells} ${values} ${unit}
@@ -201,7 +201,7 @@ iv:Tf/HistoriesProportionalToDwellTimes/Values  = ${number_of_dwells} ${historie
 """)
 
 
-def volumetric_source(number_of_histories: int) -> str:
+def volumetric_source(number_of_histories: str) -> str:
     """
     Generates the string with the TOPAS volumetric source parameters
     :param number_of_histories:
@@ -212,35 +212,79 @@ def volumetric_source(number_of_histories: int) -> str:
     return volumetric_source_params
 
 
-def group_component(trans_x, trans_y, trans_z, rot_x, rot_y, rot_z):
-    return GROUP_COMPONENT.substitute(trans_x=trans_x,
-                                      trans_y=trans_y,
-                                      trans_z=trans_z,
-                                      rot_x=rot_x,
-                                      rot_y=rot_y,
-                                      rot_z=rot_z)
+def group_component(trans_x: str,
+                    trans_y: str,
+                    trans_z: str,
+                    rot_x: str,
+                    rot_y: str,
+                    rot_z: str) -> str:
+    """
+    Generates the string of the component that groups all geometry components.
+
+    :param trans_x: string with the x-axis translation value and its unit
+    :param trans_y: string with the y-axis translation value and its unit
+    :param trans_z: string with the z-axis translation value and its unit
+    :param rot_x: string with the x-axis rotation value and its unit
+    :param rot_y: string with the y-axis rotation value and its unit
+    :param rot_z: string with the z-axis rotation value and its unit
+    :return: string of the group component
+    """
+    group_component_params = GROUP_COMPONENT.substitute(trans_x=trans_x,
+                                                        trans_y=trans_y,
+                                                        trans_z=trans_z,
+                                                        rot_x=rot_x,
+                                                        rot_y=rot_y,
+                                                        rot_z=rot_z)
+    return group_component_params
 
 
-def iridium192_flexisource(number_of_histories='100',
-                           trans_x='0.0 cm',
-                           trans_y='0.0 cm',
-                           trans_z='0.0 cm',
-                           rot_x='0.0 deg',
-                           rot_y='0.0 deg',
-                           rot_z='0.0 deg'):
+def iridium192_flexisource(number_of_histories: str = '100',
+                           trans_x: str = '0.0 cm',
+                           trans_y: str = '0.0 cm',
+                           trans_z: str = '0.0 cm',
+                           rot_x: str = '0.0 deg',
+                           rot_y: str = '0.0 deg',
+                           rot_z: str = '0.0 deg') -> str:
+    """
+    Generates the string corresponding to the geometry of the Ir-192 flexisource model.
+
+    :param number_of_histories: integer of the number of histories in run
+    :param trans_x: string with the x-axis translation value and its unit
+    :param trans_y: string with the y-axis translation value and its unit
+    :param trans_z: string with the z-axis translation value and its unit
+    :param rot_x: string with the x-axis rotation value and its unit
+    :param rot_y: string with the y-axis rotation value and its unit
+    :param rot_z: string with the z-axis rotation value and its unit
+    :return: string to build the geometry of the Ir-192 flexisource model.
+    """
     volumetric_source_params = volumetric_source(number_of_histories)
     group_component_params = group_component(trans_x, trans_y, trans_z, rot_x, rot_y, rot_z)
-    return MATERIALS + volumetric_source_params + group_component_params + SOURCE_GEOMETRY + EXTRA_PARAMETERS
+    iridium192_flexisource_params = MATERIALS + volumetric_source_params + group_component_params + SOURCE_GEOMETRY + EXTRA_PARAMETERS
+
+    return iridium192_flexisource_params
 
 
-def get_time_features_from_array(number_of_dwells, values_array, parameter_name, unit):
+def get_positions_time_features_from_array(number_of_dwells: int,
+                                           values_array: np.ndarray,
+                                           parameter_name: str,
+                                           unit: str) -> str:
+    """
+    Creates the string to use the Time Feature System given the corresponding plan positions as a numpy array.
+
+    :param number_of_dwells: integer indicating the number of dwell positions in the plan
+    :param values_array:
+    :param parameter_name:
+    :param unit:
+    :return:
+    """
     timeline_times = ' '.join(map(str, np.arange(1, number_of_dwells + 1)))
     values = ' '.join(map(str, values_array))
-    return TIME_FEATURES.substitute(parameter_name=parameter_name,
-                                    number_of_dwells=number_of_dwells,
-                                    timeline_times=timeline_times,
-                                    values=values,
-                                    unit=unit)
+    time_features_params = TIME_FEATURES_POSITIONS.substitute(parameter_name=parameter_name,
+                                                              number_of_dwells=number_of_dwells,
+                                                              timeline_times=timeline_times,
+                                                              values=values,
+                                                              unit=unit)
+    return time_features_params
 
 
 def get_histories_proportional_to_dwell_times(number_of_dwells, dwell_times, total_histories):
@@ -275,35 +319,35 @@ def iridium192_flexisource_time_features(number_of_dwells,
 
     histories_params = get_histories_proportional_to_dwell_times(number_of_dwells, dwell_times, total_histories)
 
-    position_x_params = get_time_features_from_array(number_of_dwells=number_of_dwells,
-                                                     values_array=trans_in_mm_x,
-                                                     parameter_name='PositionX',
-                                                     unit='mm')
+    position_x_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_x,
+                                                               parameter_name='PositionX',
+                                                               unit='mm')
 
-    position_y_params = get_time_features_from_array(number_of_dwells=number_of_dwells,
-                                                     values_array=trans_in_mm_y,
-                                                     parameter_name='PositionY',
-                                                     unit='mm')
+    position_y_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_y,
+                                                               parameter_name='PositionY',
+                                                               unit='mm')
 
-    position_z_params = get_time_features_from_array(number_of_dwells=number_of_dwells,
-                                                     values_array=trans_in_mm_z,
-                                                     parameter_name='PositionZ',
-                                                     unit='mm')
+    position_z_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_z,
+                                                               parameter_name='PositionZ',
+                                                               unit='mm')
 
-    rot_x_params = get_time_features_from_array(number_of_dwells=number_of_dwells,
-                                                values_array=rot_in_deg_x,
-                                                parameter_name='RotationX',
-                                                unit='deg')
+    rot_x_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                          values_array=rot_in_deg_x,
+                                                          parameter_name='RotationX',
+                                                          unit='deg')
 
-    rot_y_params = get_time_features_from_array(number_of_dwells=number_of_dwells,
-                                                values_array=rot_in_deg_y,
-                                                parameter_name='RotationY',
-                                                unit='deg')
+    rot_y_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                          values_array=rot_in_deg_y,
+                                                          parameter_name='RotationY',
+                                                          unit='deg')
 
-    rot_z_params = get_time_features_from_array(number_of_dwells=number_of_dwells,
-                                                values_array=rot_in_deg_z,
-                                                parameter_name='RotationZ',
-                                                unit='deg')
+    rot_z_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                          values_array=rot_in_deg_z,
+                                                          parameter_name='RotationZ',
+                                                          unit='deg')
 
     time_features_params = histories_params + position_x_params + position_y_params + position_z_params + rot_x_params + rot_y_params + rot_z_params
 
@@ -329,6 +373,3 @@ def iridium192_flexisource_time_features(number_of_dwells,
 #                                            rot_in_deg_y=rot_y,
 #                                            rot_in_deg_z=rot_z,
 #                                            total_histories=total_histories))
-
-
-
