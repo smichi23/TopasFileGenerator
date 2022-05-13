@@ -30,12 +30,12 @@ from topas_file_generator.LDR_brachy.palladium103_theraseed200_light import pall
 """
 
 TOPAS_BINARY_PATH = '/Applications/topas/bin/topas'
-TOPAS_PARAMETERS_FILENAME = '/Users/franciscoberumen/Documents/topas_workdir/templates/test.txt'
+TOPAS_PARAMETERS_FILENAME = '/Users/fberumen/Documents/topas_workdir/templates/test.txt'
 
-number_of_seeds = 8
-positions_in_cm_x = np.array([1, 1.5, -1, 0.5, 1, 0, 0, 0.5])
-positions_in_cm_y = np.array([1, 0, 0, 0.5, 1, 1.5, -1, 0.5])
-positions_in_cm_z = np.array([-1, -1, 1, 0.5, 1, 0, 0, 0.5])
+number_of_seeds = 4
+positions_in_cm_x = np.array([0, 3, 1, 1.5])
+positions_in_cm_y = np.array([1, 0, 0, 0.5])
+positions_in_cm_z = np.array([-1, -1, 1, 0.5])
 
 overall_control_params = overall_control_parameters(pause_before_quit='"True"')
 world_params = world()
@@ -44,7 +44,7 @@ source_params = iodine125_selectseed_multiseed(number_of_seeds=number_of_seeds,
                                                positions_in_cm_x=positions_in_cm_x,
                                                positions_in_cm_y=positions_in_cm_y,
                                                positions_in_cm_z=positions_in_cm_z)
-graphics_params = graphics(zoom=15, theta_angle='25 deg', axes_size='1 cm')
+graphics_params = graphics(enable='"True"', zoom='15', theta_angle='25 deg', axes_size='1 cm')
 parameters_to_visualize_sources = overall_control_params + world_params + physics_params + source_params + graphics_params
 
 save_parameters_to_file(parameters_to_visualize_sources, TOPAS_PARAMETERS_FILENAME)
