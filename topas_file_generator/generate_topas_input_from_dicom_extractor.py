@@ -6,6 +6,8 @@ import numpy as np
 from dicom_rt_context_extractor.storage_objects.rt_plan_storage_classes import LDRBrachyPlan, Sources
 from dicom_rt_context_extractor.storage_objects.rt_struct_storage_classes import Structures
 from dicom_rt_context_extractor.storage_objects.rt_dose_storage_classes import Dosimetry
+
+from topas_file_generator.LDR_brachy.iodine125_selectseed import iodine125_selectseed_time_features
 from topas_file_generator.additional_materials.material_definition_table import MATERIAL_DEFINITION_TABLE
 from topas_file_generator.general_parameters_commands.brachytherapy_physics import brachytherapy_physics_tle
 from topas_file_generator.geometries.tg186_patient import TG186_PATIENT
@@ -32,7 +34,6 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
     for sources in plan.list_of_sources:
         total_seeds += len(sources.positions)
 
-    photon_per_seed = int(total_particles / total_seeds)
     if plan.dosi_is_built and plan.structures_are_built:
         voxel_size_z, voxel_size_y, voxel_size_x = plan.dosimetry.pixel_spacing
         origin = plan.dosimetry.image_position_in_patient
@@ -40,8 +41,11 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
         transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
         transz = origin[2] - (nb_z * voxel_size_z - voxel_size_z) / 2
+        times = np.ones(total_seeds)
+        pos = plan.list_of_sources[0].positions - np.tile(np.asarray([transx, transy, transz]), (total_seeds,1))
 
-        full_input_file = generate_topas_seed_string(plan, photon_per_seed, (transx, transy, transz)) + "\n\n"
+        full_input_file = iodine125_selectseed_time_features(total_seeds, times, pos[0, :], pos[1, :], pos[2, :],
+                                                             total_particles) + "\n\n"
         full_input_file += TG43_PATIENT.substitute(hlx=(nb_x * voxel_size_x + world_offset) / 2,
                                                    hly=(nb_y * voxel_size_y + world_offset) / 2,
                                                    hlz=(nb_z * voxel_size_z + world_offset) / 2) + "\n\n"
