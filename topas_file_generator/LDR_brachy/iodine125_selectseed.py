@@ -200,7 +200,7 @@ def iodine125_selectseed_time_features(number_of_dwells,
                                        total_histories=100000):
     time_line = TIMELINE_PARAMETERS.substitute(number_of_dwells=number_of_dwells)
 
-    group_component_params = group_component_seeds(parent="World", group_trans_x_in_cm='Tf/PositionX/Value mm',
+    group_component_params = group_component_seeds(parent=r'"World"', group_trans_x_in_cm='Tf/PositionX/Value mm',
                                                    group_trans_y_in_cm='Tf/PositionY/Value mm',
                                                    group_trans_z_in_cm='Tf/PositionZ/Value mm')
 
