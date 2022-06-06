@@ -44,7 +44,7 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
         times = np.ones(total_seeds)
         pos = plan.list_of_sources[0].positions - np.tile(np.asarray([transx, transy, transz]), (total_seeds,1))
 
-        full_input_file = iodine125_selectseed_time_features(total_seeds, times, pos[0, :], pos[1, :], pos[2, :],
+        full_input_file = iodine125_selectseed_time_features(total_seeds, times, pos[:, 0], pos[:, 1], pos[:, 2],
                                                              total_particles) + "\n\n"
         full_input_file += TG43_PATIENT.substitute(hlx=(nb_x * voxel_size_x + world_offset) / 2,
                                                    hly=(nb_y * voxel_size_y + world_offset) / 2,
