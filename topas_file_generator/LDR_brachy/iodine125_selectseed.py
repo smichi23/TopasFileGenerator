@@ -226,14 +226,14 @@ def iodine125_selectseed_time_features(number_of_dwells,
     time_features_params = histories_params + position_x_params + position_y_params + position_z_params
 
     source = SEED_GEOMETRY_WITH_INDEX.substitute(index=0,
-                                                 trans_x=str(trans_in_mm_x) + ' mm',
-                                                 trans_y=str(trans_in_mm_y) + ' mm',
-                                                 trans_z=str(trans_in_mm_z) + ' mm',
+                                                 trans_x='0 mm',
+                                                 trans_y='0 mm',
+                                                 trans_z='0 mm',
                                                  rot_x='0.0 deg',
                                                  rot_y='0.0 deg',
                                                  rot_z='0.0 deg')
 
-    return MATERIALS + SEED_GEOMETRY_WITH_INDEX.substitute() + EXTRA_PARAMETERS + time_line + volumetric_source_params + group_component_params + time_features_params
+    return MATERIALS + source + EXTRA_PARAMETERS + time_line + volumetric_source_params + group_component_params + time_features_params
 
 
 def iodine125_selectseed_multiseed(number_of_seeds,
