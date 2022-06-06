@@ -50,8 +50,8 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
                                                    hly=(nb_y * voxel_size_y + world_offset) / 2,
                                                    hlz=(nb_z * voxel_size_z + world_offset) / 2) + "\n\n"
         full_input_file += generate_topas_dose_grid(plan.dosimetry.pixel_spacing, plan.dosimetry.dose_grid_shape,
-                                                    plan.dosimetry.image_position_in_patient, output_path, output_type,
-                                                    muen_path) + "\n\n" + add
+                                                    np.asarray(origin) - np.asarray([transx, transy, transz]), output_path,
+                                                    output_type, muen_path) + "\n\n" + add
 
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
