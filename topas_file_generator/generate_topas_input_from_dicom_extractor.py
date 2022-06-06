@@ -243,10 +243,12 @@ def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_origin, output_
     hly = voxel_size_y * nb_y / 2
     hlz = voxel_size_z * nb_z / 2
 
-    dosimetry_string = tle_scorer_and_dose_grid_geometry(output_path=output_path, trans_x=transx,
-                                                         trans_y=transy, trans_z=transz, rot_x="0.", rot_y="0.",
-                                                         rot_z="0.", nb_of_columns_x_bins=nb_x, nb_of_rows_y_bins=nb_y,
-                                                         nb_of_slices_z_bins=nb_z, hlx=hlx, hlz=hlz, hly=hly,
+    dosimetry_string = tle_scorer_and_dose_grid_geometry(output_path=output_path, trans_x=str(transx) + " mm",
+                                                         trans_y=str(transy) + " mm", trans_z=str(transz) + " mm",
+                                                         rot_x="0. deg", rot_y="0. deg", rot_z="0. deg",
+                                                         nb_of_columns_x_bins=nb_x,
+                                                         nb_of_rows_y_bins=nb_y, nb_of_slices_z_bins=nb_z,
+                                                         hlx=str(hlx) + " mm", hlz=str(hlz) + " mm", hly=str(hly) + " mm",
                                                          output_type=output_type, mu_en_file_path=muen_path)
 
     return dosimetry_string
