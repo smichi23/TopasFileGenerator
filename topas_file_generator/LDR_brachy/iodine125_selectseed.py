@@ -233,7 +233,7 @@ def iodine125_selectseed_time_features(number_of_dwells,
                                                  rot_y='0.0 deg',
                                                  rot_z='0.0 deg')
 
-    return MATERIALS + source + EXTRA_PARAMETERS + time_line + volumetric_source_params + group_component_params + time_features_params
+    return MATERIALS + source + EXTRA_PARAMETERS + time_line + volumetric_source_params + group_component_params + time_features_params + SEED_EXTRA_PARAMETERS_NO_INDEX
 
 
 def iodine125_selectseed_multiseed(number_of_seeds,
