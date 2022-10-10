@@ -111,17 +111,17 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
         if custom_dose_grid is not None:
             full_input_file += generate_topas_dose_grid(custom_dose_grid["voxel_spacing"],
                                                         custom_dose_grid["scorer_shape"],
-                                                        custom_dose_grid["scorer_origin"], output_path,
+                                                        custom_dose_grid["scorer_center"], output_path,
                                                         output_type, muen_path) + "\n\n" + add
-            offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(plan.structures.x_y_z_origin)
+            offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(transx, transy, transz)
 
         else:
-            new_origin = np.asarray(origin) + np.asarray(offsets)
+            center = np.asarray(transx, transy, transz) + np.asarray(offsets)
 
             full_input_file += generate_topas_dose_grid(plan.structures.z_y_x_spacing,
                                                         new_shape,
-                                                        new_origin, output_path,
-                                                        output_type, muen_path, flip) + "\n\n" + add
+                                                        center, output_path,
+                                                        output_type, muen_path) + "\n\n" + add
 
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
@@ -243,16 +243,12 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
     return patient_and_physics, new_shape, offsets
 
 
-def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_origin, output_path, output_type, muen_path, flip=1):
+def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_center, output_path, output_type, muen_path):
     voxel_size_z, voxel_size_y, voxel_size_x = voxel_spacing
     nb_z, nb_y, nb_x = scorer_shape
-    originx = scorer_origin[0]
-    originy = scorer_origin[1]
-    originz = scorer_origin[2]
-
-    transx = originx + (nb_x * voxel_size_x - voxel_size_x) / 2
-    transy = originy + (nb_y * voxel_size_y - voxel_size_y) / 2
-    transz = originz + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
+    transx = scorer_center[0]
+    transy = scorer_center[1]
+    transz = scorer_center[2]
     hlx = voxel_size_x * nb_x / 2
     hly = voxel_size_y * nb_y / 2
     hlz = voxel_size_z * nb_z / 2
