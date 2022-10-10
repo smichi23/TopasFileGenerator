@@ -116,6 +116,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(transx, transy, transz)
 
         else:
+            print(offsets)
             center = np.asarray(transx, transy, transz) + np.asarray(offsets)
 
             full_input_file += generate_topas_dose_grid(plan.structures.z_y_x_spacing,
@@ -222,6 +223,7 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
                                                                   save_to_file=True,
                                                                   path_to_save_to=path_to_save_to, crop=crop,
                                                                   crop_margin=crop_margin, sym=sym)
+    print(offsets)
 
     material_and_physics = material_definition + brachytherapy_physics_tle()
     patient_and_physics = material_and_physics + TG186_PATIENT.substitute(input_directory=directory,
