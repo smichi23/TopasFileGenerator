@@ -37,10 +37,16 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
     if plan.dosi_is_built and plan.structures_are_built:
         voxel_size_z, voxel_size_y, voxel_size_x = plan.dosimetry.pixel_spacing
         origin = plan.dosimetry.image_position_in_patient
+        flip = -1
+        flipped = True
+        if plan.list_of_sources[0].positions[0][2] > origin[2]:
+            flip = 1
+            flipped = False
+
         nb_z, nb_y, nb_x = plan.dosimetry.dose_grid_shape
         transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
-        transz = origin[2] - (nb_z * voxel_size_z - voxel_size_z) / 2
+        transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
         times = np.ones(total_seeds)
         pos = plan.list_of_sources[0].positions - np.tile(np.asarray([transx, transy, transz]), (total_seeds,1))
 
@@ -64,7 +70,7 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
         else:
             air_kerma_strength = 1
 
-        meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength}
+        meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength, "flipped": flipped}
 
         return meta_data_dict
     else:
