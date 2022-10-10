@@ -90,15 +90,21 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
     if plan.dosi_is_built and plan.structures_are_built:
         voxel_size_z, voxel_size_y, voxel_size_x = plan.structures.z_y_x_spacing
         origin = plan.structures.x_y_z_origin
+        flip = -1
+        flipped = True
+        if plan.list_of_sources[0].positions[0][2] > origin[2]:
+            flip = 1
+            flipped = False
+
         nb_z, nb_y, nb_x = plan.structures.image_shape
         transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
-        transz = origin[2] - (nb_z * voxel_size_z - voxel_size_z) / 2
+        transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
         full_input_file = generate_topas_seed_string(plan, photon_per_seed, (transx, transy, transz)) + "\n\n"
         geo_string, new_shape, offsets = generate_topas_input_string_and_3d_mapping(plan.structures,
                                                                                     list_of_desired_structures,
                                                                                     material_dict, path_to_save_index,
-                                                                                    crop, crop_margin, sym)
+                                                                                    flip, crop, crop_margin, sym)
 
         full_input_file += geo_string + "\n\n"
 
@@ -115,7 +121,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             full_input_file += generate_topas_dose_grid(plan.structures.z_y_x_spacing,
                                                         new_shape,
                                                         new_origin, output_path,
-                                                        output_type, muen_path) + "\n\n" + add
+                                                        output_type, muen_path, flip) + "\n\n" + add
 
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
@@ -128,7 +134,8 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             air_kerma_strength = 1
 
         meta_data_dict = {"image_position_offset": np.asarray(offsets),
-                          "dose_factor_offset": 1 / air_kerma_strength}
+                          "dose_factor_offset": 1 / air_kerma_strength,
+                          "flipped": flipped}
 
         return meta_data_dict
 
@@ -137,7 +144,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
 
 
 def generate_3d_index_mapping_for_structures(structures: Structures, list_of_desired_structures, path_to_save_to,
-                                             save_to_file=False, crop=False, crop_margin=20, sym=False):
+                                             flip, save_to_file=False, crop=False, crop_margin=20, sym=False):
     """
 
     :param sym:
@@ -171,11 +178,11 @@ def generate_3d_index_mapping_for_structures(structures: Structures, list_of_des
     if save_to_file:
         new_index_3d_array.astype(np.int16).tofile(path_to_save_to)
 
-    return (slices, rows, columns), [-offsetz, -offsety, -offsetx]
+    return (slices, rows, columns), [flip * offsetz, offsety, offsetx]
 
 
 def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_desired_structures,
-                                               material_dict, path_to_save_to, crop=False,
+                                               material_dict, path_to_save_to, flip=1, crop=False,
                                                crop_margin=20, sym=False):
     voxel_size_z, voxel_size_y, voxel_size_x = structures.z_y_x_spacing
     nb_z, nb_y, nb_x = structures.image_shape
@@ -183,7 +190,7 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
     file_name = ntpath.basename(path_to_save_to)
     transx = (nb_x * voxel_size_x - voxel_size_x) / 2
     transy = (nb_y * voxel_size_y - voxel_size_y) / 2
-    transz = - (nb_z * voxel_size_z - voxel_size_z) / 2
+    transz = flip * (nb_z * voxel_size_z - voxel_size_z) / 2
 
     tag_numbers = f"{len(list_of_desired_structures) + 1} 0"
     material_names = f"""{len(list_of_desired_structures) + 1} "TG186Water" """
@@ -210,6 +217,7 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
             material_definition = material_definition + MATERIAL_DEFINITION_TABLE[material] + "\n\n"
 
     new_shape, offsets = generate_3d_index_mapping_for_structures(structures, list_of_desired_structures,
+                                                                  flip=flip,
                                                                   save_to_file=True,
                                                                   path_to_save_to=path_to_save_to, crop=crop,
                                                                   crop_margin=crop_margin, sym=sym)
@@ -235,7 +243,7 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
     return patient_and_physics, new_shape, offsets
 
 
-def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_origin, output_path, output_type, muen_path):
+def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_origin, output_path, output_type, muen_path, flip=1):
     voxel_size_z, voxel_size_y, voxel_size_x = voxel_spacing
     nb_z, nb_y, nb_x = scorer_shape
     originx = scorer_origin[0]
@@ -244,7 +252,7 @@ def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_origin, output_
 
     transx = originx + (nb_x * voxel_size_x - voxel_size_x) / 2
     transy = originy + (nb_y * voxel_size_y - voxel_size_y) / 2
-    transz = originz - (nb_z * voxel_size_z - voxel_size_z) / 2
+    transz = originz + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
     hlx = voxel_size_x * nb_x / 2
     hly = voxel_size_y * nb_y / 2
     hlz = voxel_size_z * nb_z / 2
@@ -294,7 +302,7 @@ def generate_sources_topas_string(source: Sources, photon_per_seed, struct_cente
     return sources_topas_string
 
 
-def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=20, sym=False):
+def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=30, sym=False):
     _, mask_dict = structures.get_3d_image_with_all_masks()
 
     image_shape = structures.image_shape
@@ -340,9 +348,9 @@ def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_
         j_max = max_y - image_shape[1]
         k_max = max_x - image_shape[2]
 
-    offset_z = -(i_min - 1) * spacing_z
-    offset_y = (j_min - 1) * spacing_y
-    offset_x = (k_min - 1) * spacing_x
+    offset_z = i_min * spacing_z
+    offset_y = j_min * spacing_y
+    offset_x = k_min * spacing_x
 
     cropped_masks = {}
     for mask_name in list_of_mask_names:
