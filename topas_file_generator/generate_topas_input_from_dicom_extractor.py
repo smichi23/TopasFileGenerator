@@ -137,7 +137,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
                           "dose_factor_offset": 1 / air_kerma_strength,
                           "flipped": flipped}
 
-        return meta_data_dict, _
+        return meta_data_dict
 
     else:
         logging.warning("Dosimetry or Structures not built")
