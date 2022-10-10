@@ -137,7 +137,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
                           "dose_factor_offset": 1 / air_kerma_strength,
                           "flipped": flipped}
 
-        return meta_data_dict
+        return meta_data_dict, _
 
     else:
         logging.warning("Dosimetry or Structures not built")
@@ -178,6 +178,7 @@ def generate_3d_index_mapping_for_structures(structures: Structures, list_of_des
     if save_to_file:
         new_index_3d_array.astype(np.int16).tofile(path_to_save_to)
 
+    print([flip * offsetz, offsety, offsetx])
     return (slices, rows, columns), [flip * offsetz, offsety, offsetx]
 
 
