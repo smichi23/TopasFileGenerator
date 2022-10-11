@@ -225,8 +225,10 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
     material_and_physics = material_definition + brachytherapy_physics_tle()
     patient_and_physics = material_and_physics + TG186_PATIENT.substitute(input_directory=directory,
                                                                           input_file_name=file_name,
-                                                                          transx=transx,
-                                                                          transy=transy, transz=transz, rotx="0.",
+                                                                          transx=transx + offsets[2],
+                                                                          transy=transy + offsets[1],
+                                                                          transz=transz + offsets[0],
+                                                                          rotx="0.",
                                                                           roty="0.",
                                                                           rotz="0.",
                                                                           nb_of_columns=new_shape[2],
@@ -237,9 +239,9 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
                                                                           voxel_size_y=voxel_size_y,
                                                                           tag_numbers=tag_numbers,
                                                                           material_names=material_names,
-                                                                          hlx=nb_x * voxel_size_x,
-                                                                          hly=nb_y * voxel_size_y,
-                                                                          hlz=nb_z * voxel_size_z)
+                                                                          hlx=new_shape[2] * voxel_size_x,
+                                                                          hly=new_shape[1] * voxel_size_y,
+                                                                          hlz=new_shape[0] * voxel_size_z)
 
     return patient_and_physics, new_shape, offsets
 
