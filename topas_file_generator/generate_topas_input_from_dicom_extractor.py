@@ -116,7 +116,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(transx, transy, transz)
 
         else:
-            center = np.asarray([transx, transy, transz]) + np.asarray(offsets)
+            center = np.asarray([transx, transy, transx]) + np.asarray([offsets[2], offsets[1], offsets[0]])
 
             full_input_file += generate_topas_dose_grid(plan.structures.z_y_x_spacing,
                                                         new_shape,
