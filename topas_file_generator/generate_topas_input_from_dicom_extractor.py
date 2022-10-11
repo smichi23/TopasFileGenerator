@@ -100,28 +100,30 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
         transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
         transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
-        full_input_file = generate_topas_seed_string(plan, photon_per_seed, (transx, transy, transz)) + "\n\n"
+
         geo_string, new_shape, offsets = generate_topas_input_string_and_3d_mapping(plan.structures,
                                                                                     list_of_desired_structures,
                                                                                     material_dict, path_to_save_index,
                                                                                     flip, crop, crop_margin, sym)
 
-        full_input_file += geo_string + "\n\n"
+
 
         if custom_dose_grid is not None:
-            full_input_file += generate_topas_dose_grid(custom_dose_grid["voxel_spacing"],
+            full_input_file = generate_topas_dose_grid(custom_dose_grid["voxel_spacing"],
                                                         custom_dose_grid["scorer_shape"],
                                                         custom_dose_grid["scorer_center"], output_path,
                                                         output_type, muen_path) + "\n\n" + add
-            offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(transx, transy, transz)
+            offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray([transx, transy, transz])
 
         else:
-            center = np.asarray([transx, transy, transx]) + np.asarray([offsets[2], offsets[1], offsets[0]])
+            trans = np.asarray([transx, transy, transz]) + np.asarray([offsets[2], offsets[1], offsets[0]])
 
-            full_input_file += generate_topas_dose_grid(plan.structures.z_y_x_spacing,
+            full_input_file = generate_topas_dose_grid(plan.structures.z_y_x_spacing,
                                                         new_shape,
-                                                        center, output_path,
+                                                        trans, output_path,
                                                         output_type, muen_path) + "\n\n" + add
+        full_input_file += generate_topas_seed_string(plan, photon_per_seed, [0, 0, 0]) + "\n\n"
+        full_input_file += geo_string + "\n\n"
 
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
