@@ -185,12 +185,14 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
                                                material_dict, path_to_save_to, flip=1, crop=False,
                                                crop_margin=20, sym=False):
     voxel_size_z, voxel_size_y, voxel_size_x = structures.z_y_x_spacing
+
     nb_z, nb_y, nb_x = structures.image_shape
     directory = os.path.dirname(path_to_save_to)
     file_name = ntpath.basename(path_to_save_to)
-    transx = (nb_x * voxel_size_x - voxel_size_x) / 2
-    transy = (nb_y * voxel_size_y - voxel_size_y) / 2
-    transz = flip * (nb_z * voxel_size_z - voxel_size_z) / 2
+    origin = structures.x_y_z_origin
+    transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
+    transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
+    transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
 
     tag_numbers = f"{len(list_of_desired_structures) + 1} 0"
     material_names = f"""{len(list_of_desired_structures) + 1} "TG186Water" """
