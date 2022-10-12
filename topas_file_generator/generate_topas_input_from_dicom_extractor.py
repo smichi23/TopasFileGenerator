@@ -136,7 +136,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
         else:
             air_kerma_strength = 1
 
-        meta_data_dict = {"image_position_offset": np.asarray(offsets),
+        meta_data_dict = {"image_position_offset": np.asarray([offsets[2], offsets[1], offsets[0]]),
                           "dose_factor_offset": 1 / air_kerma_strength,
                           "flipped": flipped}
 
@@ -226,7 +226,7 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
                                                                   save_to_file=True,
                                                                   path_to_save_to=path_to_save_to, crop=crop,
                                                                   crop_margin=crop_margin, sym=sym)
-
+    print(offsets)
     material_and_physics = material_definition + brachytherapy_physics_tle()
     patient_and_physics = material_and_physics + TG186_PATIENT.substitute(input_directory=directory,
                                                                           input_file_name=file_name,
