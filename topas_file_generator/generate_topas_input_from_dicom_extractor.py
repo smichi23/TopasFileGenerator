@@ -292,9 +292,9 @@ def generate_sources_topas_string(source: Sources, photon_per_seed, world_offset
     """
     if source.source_manufacturer == "Nucletron B.V." and source.source_isotope_name == "I-125":
         sources_topas_string = iodine125_selectseed.iodine125_selectseed_multiseed(source.positions.shape[0],
-                                                                                   source.positions[:, 0] - world_offset[0],
-                                                                                   source.positions[:, 1] - world_offset[1],
-                                                                                   source.positions[:, 2] - world_offset[2],
+                                                                                   (source.positions[:, 0] - world_offset[0])/10,
+                                                                                   (source.positions[:, 1] - world_offset[1])/10,
+                                                                                   (source.positions[:, 2] - world_offset[2])/10,
                                                                                    0,
                                                                                    0,
                                                                                    0,
