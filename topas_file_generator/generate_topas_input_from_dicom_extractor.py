@@ -193,10 +193,6 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
     directory = os.path.dirname(path_to_save_to)
     file_name = ntpath.basename(path_to_save_to)
     origin = structures.x_y_z_origin
-    transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
-    transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
-    transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
-
     tag_numbers = f"{len(list_of_desired_structures) + 1} 0"
     material_names = f"""{len(list_of_desired_structures) + 1} "TG186Water" """
 
@@ -226,15 +222,15 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
                                                                   save_to_file=True,
                                                                   path_to_save_to=path_to_save_to, crop=crop,
                                                                   crop_margin=crop_margin, sym=sym)
-    transx = origin[0] + (nb_x * new_shape[2] - voxel_size_x) / 2
-    transy = origin[1] + (nb_y * new_shape[1] - voxel_size_y) / 2
-    transz = origin[2] + flip * (new_shape[0] * voxel_size_z - voxel_size_z) / 2
+    transx = origin[0] + offsets[2] + (voxel_size_x * new_shape[2] - voxel_size_x) / 2
+    transy = origin[1] + offsets[1] + (voxel_size_y * new_shape[1] - voxel_size_y) / 2
+    transz = origin[2] + offsets[0] + flip * (new_shape[0] * voxel_size_z - voxel_size_z) / 2
     material_and_physics = material_definition + brachytherapy_physics_tle()
     patient_and_physics = material_and_physics + TG186_PATIENT.substitute(input_directory=directory,
                                                                           input_file_name=file_name,
-                                                                          transx=transx + offsets[2],
-                                                                          transy=transy + offsets[1],
-                                                                          transz=transz + offsets[0],
+                                                                          transx=transx,
+                                                                          transy=transy,
+                                                                          transz=transz,
                                                                           rotx="0.",
                                                                           roty="0.",
                                                                           rotz="0.",
