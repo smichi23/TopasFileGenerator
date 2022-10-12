@@ -96,16 +96,13 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             flip = 1
             flipped = False
 
-        nb_z, nb_y, nb_x = plan.structures.image_shape
-        transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
-        transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
-        transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
-
         geo_string, new_shape, offsets = generate_topas_input_string_and_3d_mapping(plan.structures,
                                                                                     list_of_desired_structures,
                                                                                     material_dict, path_to_save_index,
                                                                                     flip, crop, crop_margin, sym)
-
+        transx = origin[0] + (new_shape[2] * voxel_size_x - voxel_size_x) / 2
+        transy = origin[1] + (new_shape[1] * voxel_size_y - voxel_size_y) / 2
+        transz = origin[2] + flip * (new_shape[0] * voxel_size_z - voxel_size_z) / 2
 
 
         if custom_dose_grid is not None:
