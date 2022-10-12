@@ -226,7 +226,9 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
                                                                   save_to_file=True,
                                                                   path_to_save_to=path_to_save_to, crop=crop,
                                                                   crop_margin=crop_margin, sym=sym)
-    print(offsets, transx, transy, transz)
+    transx = origin[0] + (nb_x * new_shape[2] - voxel_size_x) / 2
+    transy = origin[1] + (nb_y * new_shape[1] - voxel_size_y) / 2
+    transz = origin[2] + flip * (new_shape[0] * voxel_size_z - voxel_size_z) / 2
     material_and_physics = material_definition + brachytherapy_physics_tle()
     patient_and_physics = material_and_physics + TG186_PATIENT.substitute(input_directory=directory,
                                                                           input_file_name=file_name,
