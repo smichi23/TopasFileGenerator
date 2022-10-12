@@ -100,17 +100,16 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
         transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
         transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
-        full_input_file = generate_topas_seed_string(plan, photon_per_seed, [0, 0, 0]) + "\n\n"
+
         geo_string, new_shape, offsets = generate_topas_input_string_and_3d_mapping(plan.structures,
                                                                                     list_of_desired_structures,
                                                                                     material_dict, path_to_save_index,
                                                                                     flip, crop, crop_margin, sym)
-        full_input_file += geo_string + "\n\n"
 
 
 
         if custom_dose_grid is not None:
-            full_input_file += generate_topas_dose_grid(custom_dose_grid["voxel_spacing"],
+            full_input_file = generate_topas_dose_grid(custom_dose_grid["voxel_spacing"],
                                                         custom_dose_grid["scorer_shape"],
                                                         custom_dose_grid["scorer_center"], output_path,
                                                         output_type, muen_path) + "\n\n" + add
@@ -119,10 +118,13 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
         else:
             trans = np.asarray([transx, transy, transz]) + np.asarray([offsets[2], offsets[1], offsets[0]])
 
-            full_input_file += generate_topas_dose_grid(plan.structures.z_y_x_spacing,
+            full_input_file = generate_topas_dose_grid(plan.structures.z_y_x_spacing,
                                                         new_shape,
-                                                        trans, output_path,
+                                                        [0, 0, 0], output_path,
                                                         output_type, muen_path) + "\n\n" + add
+
+        full_input_file += generate_topas_seed_string(plan, photon_per_seed, trans) + "\n\n"
+        full_input_file += geo_string + "\n\n"
 
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
@@ -270,17 +272,17 @@ def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_center, output_
     return dosimetry_string
 
 
-def generate_topas_seed_string(plan: LDRBrachyPlan, photon_per_seed: int, struct_center_coords):
+def generate_topas_seed_string(plan: LDRBrachyPlan, photon_per_seed: int, world_trans):
     all_sources_string = ""
     for sources in plan.list_of_sources:
         all_sources_string = all_sources_string + generate_sources_topas_string(sources,
                                                                                 photon_per_seed,
-                                                                                struct_center_coords) + "\n\n"
+                                                                                world_trans) + "\n\n"
 
     return all_sources_string
 
 
-def generate_sources_topas_string(source: Sources, photon_per_seed, struct_center_coords):
+def generate_sources_topas_string(source: Sources, photon_per_seed, world_offset):
     """
 
     :param struct_center_coords:
@@ -290,12 +292,12 @@ def generate_sources_topas_string(source: Sources, photon_per_seed, struct_cente
     """
     if source.source_manufacturer == "Nucletron B.V." and source.source_isotope_name == "I-125":
         sources_topas_string = iodine125_selectseed.iodine125_selectseed_multiseed(source.positions.shape[0],
-                                                                                   source.positions[:, 0],
-                                                                                   source.positions[:, 1],
-                                                                                   source.positions[:, 2],
-                                                                                   struct_center_coords[0],
-                                                                                   struct_center_coords[1],
-                                                                                   struct_center_coords[2],
+                                                                                   source.positions[:, 0] - world_offset[0],
+                                                                                   source.positions[:, 1] - world_offset[1],
+                                                                                   source.positions[:, 2] - world_offset[2],
+                                                                                   0,
+                                                                                   0,
+                                                                                   0,
                                                                                    histories_per_seed=photon_per_seed)
 
     else:
