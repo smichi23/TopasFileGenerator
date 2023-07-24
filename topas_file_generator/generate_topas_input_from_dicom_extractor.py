@@ -25,11 +25,14 @@ from topas_file_generator.LDR_brachy import palladium103_theraseed200_heavy
 from topas_file_generator.LDR_brachy import palladium103_theraseed200_light
 from topas_file_generator.geometries.tg43 import TG43_PATIENT
 from topas_file_generator.scorers.dose_grid_from_dicom_rt import tle_scorer_and_dose_grid_geometry
+from dicom_sr_builder.content_sequence_generator import CODE_generator, \
+    CodeSequence_generator, CONTAINER_generator, TEXT_generator, NUM_generator
 
 
 def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, total_particles: int, output_path,
                                                            path_to_save_input_file, output_type, muen_path, add="",
-                                                           world_offset=100):
+                                                           world_offset=100, custom_dose_grid=None, generate_sr=True,
+                                                           code_version="3.9"):
     total_seeds = 0
     for sources in plan.list_of_sources:
         total_seeds += len(sources.positions)
@@ -47,32 +50,70 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
         transx = origin[0] + (nb_x * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (nb_y * voxel_size_y - voxel_size_y) / 2
         transz = origin[2] + flip * (nb_z * voxel_size_z - voxel_size_z) / 2
-        times = np.ones(total_seeds)
-        pos = plan.list_of_sources[0].positions - np.tile(np.asarray([transx, transy, transz]), (total_seeds,1))
 
-        full_input_file = iodine125_selectseed_time_features(total_seeds, times, pos[:, 0], pos[:, 1], pos[:, 2],
-                                                             total_particles) + "\n\n"
+        full_input_file, air_kerma_strength, sr_source_sequence = generate_sources_topas_string(plan.list_of_sources[0],
+                                                                                                total_particles / total_seeds,
+                                                                                                np.asarray(
+                                                                                                    [transx, transy,
+                                                                                                     transz]),
+                                                                                                time_feature=True,
+                                                                                                generate_sr=generate_sr)
+
         full_input_file += TG43_PATIENT.substitute(hlx=(nb_x * voxel_size_x + world_offset) / 2,
                                                    hly=(nb_y * voxel_size_y + world_offset) / 2,
                                                    hlz=(nb_z * voxel_size_z + world_offset) / 2) + "\n\n"
-        full_input_file += generate_topas_dose_grid(plan.dosimetry.pixel_spacing, plan.dosimetry.dose_grid_shape,
-                                                    np.asarray(origin) - np.asarray([transx, transy, transz]), output_path,
-                                                    output_type, muen_path) + "\n\n" + add
+        scorer_input, sr_scorer_sequence = generate_topas_dose_grid(plan.dosimetry.pixel_spacing,
+                                                                    plan.dosimetry.dose_grid_shape,
+                                                                    np.asarray(origin) - np.asarray(
+                                                                        [transx, transy, transz]), output_path,
+                                                                    output_type, muen_path,
+                                                                    custom_dose_grid=custom_dose_grid,
+                                                                    generate_sr=generate_sr, TG43=True)
+        full_input_file += scorer_input + "\n\n" + add
 
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
         text_file.close()
         offsets = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
 
-        if plan.list_of_sources[0].source_manufacturer == "Nucletron B.V." \
-                and plan.list_of_sources[0].source_isotope_name == "I-125":
-            air_kerma_strength = iodine125_selectseed.AIR_KERMA_STRENGTH
+        if generate_sr:
+            density_sequence = NUM_generator("HAS PROPERTIES",
+                                             CodeSequence_generator("20", "CUSTOM", "Density"),
+                                             CodeSequence_generator("g/cm^3", "CUSTOM",
+                                                                    "g/cm^3"),
+                                             1.000)
+            material_name_sequence = TEXT_generator("HAS PROPERTIES",
+                                                    "G4_WATER",
+                                                    CodeSequence_generator("21", "CUSTOM", "Simulation material"))
+            organ_used_sequence = CONTAINER_generator("CONTAINS", [density_sequence, material_name_sequence],
+                                                      CodeSequence_generator("22", "CUSTOM", "Water"), "SEPERATE")
+            sr_geo_sequence = CODE_generator("HAS ACQ CONTEXT",
+                                             CodeSequence_generator("27", "CUSTOM", "Type of geometry"),
+                                             CodeSequence_generator("28", "CUSTOM", "Water Cube"),
+                                             [organ_used_sequence])
+            number_of_histories = NUM_generator("HAS PROPERTIES",
+                                                CodeSequence_generator("30", "CUSTOM", "Number of histories"),
+                                                nValue=total_particles)
+            physics_package = TEXT_generator("HAS PROPERTIES",
+                                             "low_energy_default",
+                                             CodeSequence_generator("29", "CUSTOM", "Physics package"))
+            code_version = TEXT_generator("HAS PROPERTIES",
+                                          code_version,
+                                          CodeSequence_generator("29", "CUSTOM", "Version"))
+
+            sr_physics_sequence = CODE_generator("HAS ACQ CONTEXT",
+                                                 CodeSequence_generator("27", "CUSTOM", "MC transport code"),
+                                                 CodeSequence_generator("28", "CUSTOM", "TOPAS"),
+                                                 [number_of_histories, physics_package, code_version])
+
+            all_sr_sequence = [sr_geo_sequence, sr_source_sequence, sr_scorer_sequence, sr_physics_sequence]
         else:
-            air_kerma_strength = 1
+            all_sr_sequence = None
 
-        meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength, "flipped": flipped}
+        meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength,
+                          "flipped": flipped}
 
-        return meta_data_dict
+        return meta_data_dict, all_sr_sequence
     else:
         logging.warning("Dosimetry or Structures not built")
 
@@ -81,7 +122,8 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
                                     material_dict, output_path,
                                     path_to_save_input_file,
                                     path_to_save_index, output_type, muen_path, add="",
-                                    crop=False, crop_margin=20, sym=False, custom_dose_grid=None):
+                                    crop=False, crop_margin=20, sym=False, custom_dose_grid=None, generate_sr=True,
+                                    code_version="3.9"):
     total_seeds = 0
     for sources in plan.list_of_sources:
         total_seeds += len(sources.positions)
@@ -96,48 +138,58 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             flip = 1
             flipped = False
 
-        geo_string, new_shape, offsets = generate_topas_input_string_and_3d_mapping(plan.structures,
+        geo_string, new_shape, offsets, sr_geo_sequence = generate_topas_input_string_and_3d_mapping(plan.structures,
                                                                                     list_of_desired_structures,
                                                                                     material_dict, path_to_save_index,
-                                                                                    flip, crop, crop_margin, sym)
+                                                                                    flip, crop, crop_margin, sym,
+                                                                                                     generate_sr=generate_sr)
         transx = origin[0] + (new_shape[2] * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (new_shape[1] * voxel_size_y - voxel_size_y) / 2
         transz = origin[2] + flip * (new_shape[0] * voxel_size_z - voxel_size_z) / 2
 
-
         if custom_dose_grid is not None:
-            full_input_file = generate_topas_dose_grid(custom_dose_grid["voxel_spacing"],
-                                                        custom_dose_grid["scorer_shape"],
-                                                        custom_dose_grid["scorer_center"], output_path,
-                                                        output_type, muen_path) + "\n\n" + add
             offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray([transx, transy, transz])
 
-        else:
-            trans = np.asarray([transx, transy, transz]) + np.asarray([offsets[2], offsets[1], offsets[0]])
-
-            full_input_file = generate_topas_dose_grid(plan.structures.z_y_x_spacing,
-                                                        new_shape,
-                                                        [0, 0, 0], output_path,
-                                                        output_type, muen_path) + "\n\n" + add
-
-        full_input_file += generate_topas_seed_string(plan, photon_per_seed, trans) + "\n\n"
-        full_input_file += geo_string + "\n\n"
+        full_input_file, sr_scorer_sequence = generate_topas_dose_grid(plan.structures.z_y_x_spacing,
+                                                         new_shape,
+                                                         [0, 0, 0], output_path,
+                                                         output_type, muen_path, custom_dose_grid, generate_sr,
+                                                                       TG43=False)
+        full_input_file += "\n\n"
+        trans = np.asarray([transx, transy, transz]) + np.asarray([offsets[2], offsets[1], offsets[0]])
+        seeds_text_input, air_kerma_strength, sr_source_sequence = generate_topas_seed_string(plan, photon_per_seed, trans, generate_sr=generate_sr)
+        full_input_file += seeds_text_input + "\n\n"
+        full_input_file += geo_string + "\n\n" + add
 
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
         text_file.close()
 
-        if plan.list_of_sources[0].source_manufacturer == "Nucletron B.V." \
-                and plan.list_of_sources[0].source_isotope_name == "I-125":
-            air_kerma_strength = iodine125_selectseed.AIR_KERMA_STRENGTH
+        if generate_sr:
+            number_of_histories = NUM_generator("HAS PROPERTIES",
+                                                CodeSequence_generator("30", "CUSTOM", "Number of histories"),
+                                                nValue=total_particles)
+            physics_package = TEXT_generator("HAS PROPERTIES",
+                                             "low_energy_default",
+                                             CodeSequence_generator("29", "CUSTOM", "Physics package"))
+            code_version = TEXT_generator("HAS PROPERTIES",
+                                          code_version,
+                                          CodeSequence_generator("29", "CUSTOM", "Version"))
+
+            sr_physics_sequence = CODE_generator("HAS ACQ CONTEXT",
+                                                 CodeSequence_generator("27", "CUSTOM", "MC transport code"),
+                                                 CodeSequence_generator("28", "CUSTOM", "TOPAS"),
+                                                 [number_of_histories, physics_package, code_version])
+
+            all_sr_sequence = [sr_geo_sequence, sr_source_sequence, sr_scorer_sequence, sr_physics_sequence]
         else:
-            air_kerma_strength = 1
+            all_sr_sequence = None
 
         meta_data_dict = {"image_position_offset": np.asarray([offsets[2], offsets[1], offsets[0]]),
                           "dose_factor_offset": 1 / air_kerma_strength,
                           "flipped": flipped}
 
-        return meta_data_dict
+        return meta_data_dict, all_sr_sequence
 
     else:
         logging.warning("Dosimetry or Structures not built")
@@ -183,7 +235,7 @@ def generate_3d_index_mapping_for_structures(structures: Structures, list_of_des
 
 def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_desired_structures,
                                                material_dict, path_to_save_to, flip=1, crop=False,
-                                               crop_margin=20, sym=False):
+                                               crop_margin=20, sym=False, generate_sr=True):
     voxel_size_z, voxel_size_y, voxel_size_x = structures.z_y_x_spacing
 
     nb_z, nb_y, nb_x = structures.image_shape
@@ -195,8 +247,31 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
 
     it = 1
     added_material = ["TG186Water"]
+    sr_organ_list = []
     for organs in list_of_desired_structures:
         material_name = material_dict[organs]
+        if generate_sr:
+            material_def = MATERIAL_DEFINITION_TABLE[material_name]
+            units = material_def.split(" ")[-1]
+            density = float(material_def.split(" ")[-2])
+            density_sequence = NUM_generator("HAS PROPERTIES",
+                                             CodeSequence_generator("20", "CUSTOM", "Density"),
+                                             CodeSequence_generator(units, "CUSTOM",
+                                                                    units),
+                                             density)
+            material_name_sequence = TEXT_generator("HAS PROPERTIES",
+                                                    material_name,
+                                                    CodeSequence_generator("21", "CUSTOM", "Simulation material"))
+            binary_mask_volume = NUM_generator("HAS PROPERTIES",
+                                               CodeSequence_generator("109", "CUSTOM", "Binary Mask Volume"),
+                                               CodeSequence_generator("mm^3", "CUSTOM",
+                                                                      "mm^3"),
+                                               structures.get_specific_mask(roi_name=organs,
+                                                                            observation_label=organs).binary_volume)
+            organ_used_sequence = CONTAINER_generator("CONTAINS",
+                                                      [density_sequence, material_name_sequence, binary_mask_volume],
+                                                      CodeSequence_generator("22", "CUSTOM", organs), "SEPERATE")
+            sr_organ_list.append(organ_used_sequence)
         if material_name not in added_material:
             added_material.append(material_name)
 
@@ -243,10 +318,37 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
                                                                           hly=new_shape[1] * voxel_size_y,
                                                                           hlz=new_shape[0] * voxel_size_z)
 
-    return patient_and_physics, new_shape, offsets
+    if generate_sr:
+        contours_sequence = CONTAINER_generator("CONTAINS",
+                                                sr_organ_list,
+                                                CodeSequence_generator("24", "CUSTOM", "Contours"),
+                                                "SEPERATE")
+        material_attribution_sequence = CODE_generator("HAS CONCEPT MOD", CodeSequence_generator("25", "CUSTOM",
+                                                                                                 "Material attribution method"),
+                                                       CodeSequence_generator("26", "CUSTOM", "TG186"),
+                                                       [contours_sequence])
+        geo_sr_sequence = CODE_generator("HAS ACQ CONTEXT", CodeSequence_generator("27", "CUSTOM", "Type of geometry"),
+                                         CodeSequence_generator("28", "CUSTOM", "Patient specific"),
+                                         [material_attribution_sequence])
+    else:
+        geo_sr_sequence = None
+
+    return patient_and_physics, new_shape, offsets, geo_sr_sequence
 
 
-def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_center, output_path, output_type, muen_path):
+def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_center, output_path, output_type, muen_path,
+                             custom_dose_grid=None, generate_sr=True, TG43=False):
+    if custom_dose_grid is not None:
+        defined_from = "Custom dose grid"
+        voxel_spacing = custom_dose_grid["voxel_spacing"]
+        scorer_shape = custom_dose_grid["scorer_shape"]
+        scorer_center = custom_dose_grid["scorer_center"]
+    else:
+        if TG43:
+            defined_from = "Clinical dose grid"
+        else:
+            defined_from = "CT"
+
     voxel_size_z, voxel_size_y, voxel_size_x = voxel_spacing
     nb_z, nb_y, nb_x = scorer_shape
     transx = scorer_center[0]
@@ -261,23 +363,45 @@ def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_center, output_
                                                          rot_x="0. deg", rot_y="0. deg", rot_z="0. deg",
                                                          nb_of_columns_x_bins=nb_x,
                                                          nb_of_rows_y_bins=nb_y, nb_of_slices_z_bins=nb_z,
-                                                         hlx=str(hlx) + " mm", hlz=str(hlz) + " mm", hly=str(hly) + " mm",
+                                                         hlx=str(hlx) + " mm", hlz=str(hlz) + " mm",
+                                                         hly=str(hly) + " mm",
                                                          output_type=output_type, mu_en_file_path=muen_path)
 
-    return dosimetry_string
+    if generate_sr:
+        dose_mesurements_sequence = CODE_generator("HAS CONCEPT MOD",
+                                                   CodeSequence_generator("12", "CUSTOM", "Dose mesured"),
+                                                   CodeSequence_generator("13", "CUSTOM", "Tracklength estimator"))
+
+        dose_grid_definition_sequence = CODE_generator("HAS CONCEPT MOD",
+                                                       CodeSequence_generator("14", "CUSTOM", "Defined from"),
+                                                       CodeSequence_generator("15", "CUSTOM", defined_from),
+                                                       [dose_mesurements_sequence])
+
+        scorer_type = CODE_generator("HAS CONCEPT MOD", CodeSequence_generator("16", "CUSTOM", "Scorer Type"),
+                                     CodeSequence_generator("17", "CUSTOM", "Dose grid"),
+                                     [dose_grid_definition_sequence])
+        sr_scorer_sequence = CODE_generator("HAS ACQ CONTEXT", CodeSequence_generator("18", "CUSTOM", "MC measurement"),
+                                            CodeSequence_generator("19", "CUSTOM", "Dose scorer"),
+                                            [scorer_type])
+
+    else:
+        sr_scorer_sequence = None
+
+    return dosimetry_string, sr_scorer_sequence
 
 
-def generate_topas_seed_string(plan: LDRBrachyPlan, photon_per_seed: int, world_trans):
+def generate_topas_seed_string(plan: LDRBrachyPlan, photon_per_seed: int, world_trans, generate_sr=True):
     all_sources_string = ""
+    air_kerma_strength = None
+    sr_source_sequence = None
     for sources in plan.list_of_sources:
-        all_sources_string = all_sources_string + generate_sources_topas_string(sources,
-                                                                                photon_per_seed,
-                                                                                world_trans) + "\n\n"
+        sources_string, air_kerma_strength, sr_source_sequence = generate_sources_topas_string(sources, photon_per_seed, world_trans, False, generate_sr)
+        all_sources_string += sources_string + "\n\n"
 
-    return all_sources_string
+    return all_sources_string, air_kerma_strength, sr_source_sequence
 
 
-def generate_sources_topas_string(source: Sources, photon_per_seed, world_offset):
+def generate_sources_topas_string(source: Sources, photon_per_seed, world_offset, time_feature=False, generate_sr=True):
     """
 
     :param struct_center_coords:
@@ -285,20 +409,63 @@ def generate_sources_topas_string(source: Sources, photon_per_seed, world_offset
     :param photon_per_seed:
     :return:
     """
+
     if source.source_manufacturer == "Nucletron B.V." and source.source_isotope_name == "I-125":
-        sources_topas_string = iodine125_selectseed.iodine125_selectseed_multiseed(source.positions.shape[0],
-                                                                                   (source.positions[:, 0] - world_offset[0])/10,
-                                                                                   (source.positions[:, 1] - world_offset[1])/10,
-                                                                                   (source.positions[:, 2] - world_offset[2])/10,
-                                                                                   0,
-                                                                                   0,
-                                                                                   0,
-                                                                                   histories_per_seed=photon_per_seed)
+        air_kerma_strength = iodine125_selectseed.AIR_KERMA_STRENGTH
+        air_kerma_strength_units = "Gy cm^2/history"
+        if not time_feature:
+            seed_model = "iodine125_selectseed.iodine125_selectseed_multiseed"
+            sources_topas_string = iodine125_selectseed.iodine125_selectseed_multiseed(source.positions.shape[0],
+                                                                                       (source.positions[:, 0] -
+                                                                                        world_offset[0]) / 10,
+                                                                                       (source.positions[:, 1] -
+                                                                                        world_offset[1]) / 10,
+                                                                                       (source.positions[:, 2] -
+                                                                                        world_offset[2]) / 10,
+                                                                                       0,
+                                                                                       0,
+                                                                                       0,
+                                                                                       histories_per_seed=photon_per_seed)
+        else:
+            times = np.ones(source.positions.shape[0])
+            seed_model = "iodine125_selectseed_time_features"
+            sources_topas_string = iodine125_selectseed_time_features(source.positions.shape[0], times,
+                                                                      source.positions[:, 0] - world_offset[0],
+                                                                      source.positions[:, 1] - world_offset[1],
+                                                                      source.positions[:, 2] - world_offset[2],
+                                                                      photon_per_seed * source.positions.shape[0])
 
     else:
         raise NotImplementedError
 
-    return sources_topas_string
+    if generate_sr:
+        air_kerma_squence = NUM_generator("HAS PROPERTIES", CodeSequence_generator("1", "CUSTOM", "AIR KERMA STRENGTH"),
+                                          CodeSequence_generator(air_kerma_strength_units, "CUSTOM",
+                                                                 air_kerma_strength_units), air_kerma_strength)
+        brachy_source_sequence = CODE_generator("HAS CONCEPT MOD",
+                                                CodeSequence_generator("2", "CUSTOM", "Source Model"),
+                                                CodeSequence_generator("3", "CUSTOM",
+                                                                       "TopasFileGenerator " + seed_model),
+                                                [air_kerma_squence])
+        source_origin_sequence = CODE_generator("HAS CONCEPT MOD", CodeSequence_generator("4", "CUSTOM", "Origin"),
+                                                CodeSequence_generator("5", "CUSTOM", "Existing source"),
+                                                [brachy_source_sequence])
+        source_type_sequence = CODE_generator("HAS CONCEPT MOD", CodeSequence_generator("6", "CUSTOM", "Source type"),
+                                              CodeSequence_generator("7", "CUSTOM", "LDR Brachytherapy"),
+                                              [source_origin_sequence])
+        particle_generation_sequence = CODE_generator("HAS CONCEPT MOD",
+                                                      CodeSequence_generator("8", "CUSTOM", "Particle generation"),
+                                                      CodeSequence_generator("9", "CUSTOM", "Volumetric"),
+                                                      [source_type_sequence])
+        sr_source_sequence = CODE_generator("HAS ACQ CONTEXT",
+                                            CodeSequence_generator("10", "CUSTOM", "Source configuration"),
+                                            CodeSequence_generator("11", "CUSTOM", "Reproduce patient treatment"),
+                                            [particle_generation_sequence])
+
+    else:
+        sr_source_sequence = None
+
+    return sources_topas_string, air_kerma_strength, sr_source_sequence
 
 
 def crop_phantom_to_structures(structures: Structures, list_of_mask_names, crop_margin=30, sym=False):
