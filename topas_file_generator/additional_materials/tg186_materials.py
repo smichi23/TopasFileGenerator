@@ -82,3 +82,9 @@ sv:Ma/CALCIFICATION_ICRU46/Components = 6 "Hydrogen" "Carbon" "Nitrogen" "Oxygen
 uv:Ma/CALCIFICATION_ICRU46/Fractions  = 6 0.003 0.016 0.005 0.407 0.187 0.382
 d:Ma/CALCIFICATION_ICRU46/Density     = 3.06 g/cm3
 """
+
+ICRPRectum = """
+sv:Ma/ICRPRectum/Components = 8 "Hydrogen" "Carbon" "Nitrogen" "Oxygen" "Sodium" "Phosphorus" "Chlorine" "Potassium"
+uv:Ma/ICRPRectum/Fractions  = 8 0.063 0.121 0.022 0.788 0.0001 0.001 0.001 0.001
+d:Ma/ICRPRectum/Density     = 0.75 g/cm3
+"""
