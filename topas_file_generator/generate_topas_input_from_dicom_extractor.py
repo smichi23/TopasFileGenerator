@@ -64,8 +64,8 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
                                                    hlz=(nb_z * voxel_size_z + world_offset) / 2) + "\n\n"
         scorer_input, sr_scorer_sequence = generate_topas_dose_grid(plan.dosimetry.pixel_spacing,
                                                                     plan.dosimetry.dose_grid_shape,
-                                                                    np.asarray(origin) - np.asarray(
-                                                                        [transx, transy, transz]), output_path,
+                                                                    np.asarray(
+                                                                        [0, 0, 0]), output_path,
                                                                     output_type, muen_path,
                                                                     custom_dose_grid=custom_dose_grid,
                                                                     generate_sr=generate_sr, TG43=True)
