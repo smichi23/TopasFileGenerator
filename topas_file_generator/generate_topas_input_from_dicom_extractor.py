@@ -178,8 +178,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
                  (custom_shape[1] * custom_pixel_spacing[1] - custom_pixel_spacing[1]) / 2,
                  flip * (custom_shape[0] * custom_pixel_spacing[0] - custom_pixel_spacing[0]) / 2]) - np.asarray(
                 plan.structures.x_y_z_origin)
-            scorer_relative_position = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(
-                [transx, transy, transz])
+            scorer_relative_position = np.asarray(custom_dose_grid["scorer_origin"]) - seed_trans
             full_input_file, sr_scorer_sequence = generate_topas_dose_grid(custom_pixel_spacing,
                                                                            custom_shape,
                                                                            scorer_relative_position, output_path,
