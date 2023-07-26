@@ -69,7 +69,7 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
             offsets = custom_dose_grid["scorer_origin"] - np.asarray(
                 [(custom_shape[2] * custom_pixel_spacing[2] - custom_pixel_spacing[2]) / 2,
                  (custom_shape[1] * custom_pixel_spacing[1] - custom_pixel_spacing[1]) / 2,
-                 flip * (custom_shape[0] * custom_pixel_spacing[0] - custom_pixel_spacing[0]) / 2])
+                 flip * (custom_shape[0] * custom_pixel_spacing[0] - custom_pixel_spacing[0]) / 2]) - np.asarray(plan.structures.x_y_z_origin)
             scorer_relative_position = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(
                 [transx, transy, transz])
             scorer_input, sr_scorer_sequence = generate_topas_dose_grid(custom_pixel_spacing,
@@ -173,7 +173,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             offsets = custom_dose_grid["scorer_origin"] - np.asarray(
                 [(custom_shape[2] * custom_pixel_spacing[2] - custom_pixel_spacing[2]) / 2,
                  (custom_shape[1] * custom_pixel_spacing[1] - custom_pixel_spacing[1]) / 2,
-                 flip * (custom_shape[0] * custom_pixel_spacing[0] - custom_pixel_spacing[0]) / 2])
+                 flip * (custom_shape[0] * custom_pixel_spacing[0] - custom_pixel_spacing[0]) / 2]) - np.asarray(plan.structures.x_y_z_origin)
             scorer_relative_position = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(
                 [transx, transy, transz])
             full_input_file, sr_scorer_sequence = generate_topas_dose_grid(custom_pixel_spacing,
