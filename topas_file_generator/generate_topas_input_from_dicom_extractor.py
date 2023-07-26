@@ -62,19 +62,37 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
         full_input_file += TG43_PATIENT.substitute(hlx=(nb_x * voxel_size_x + world_offset) / 2,
                                                    hly=(nb_y * voxel_size_y + world_offset) / 2,
                                                    hlz=(nb_z * voxel_size_z + world_offset) / 2) + "\n\n"
-        scorer_input, sr_scorer_sequence = generate_topas_dose_grid(plan.dosimetry.pixel_spacing,
-                                                                    plan.dosimetry.dose_grid_shape,
-                                                                    np.asarray(
-                                                                        [0, 0, 0]), output_path,
-                                                                    output_type, muen_path,
-                                                                    custom_dose_grid=custom_dose_grid,
-                                                                    generate_sr=generate_sr, TG43=True)
-        full_input_file += scorer_input + "\n\n" + add
 
+        if custom_dose_grid is not None:
+            custom_pixel_spacing = custom_dose_grid["pixel_spacing"]
+            custom_shape = custom_dose_grid["shape"]
+            offsets = custom_dose_grid["scorer_origin"] - np.asarray(
+                [(custom_shape[2] * custom_pixel_spacing[2] - custom_pixel_spacing[2]) / 2,
+                 (custom_shape[1] * custom_pixel_spacing[1] - custom_pixel_spacing[1]) / 2,
+                 flip * (custom_shape[0] * custom_pixel_spacing[0] - custom_pixel_spacing[0]) / 2])
+            scorer_relative_position = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(
+                [transx, transy, transz])
+            scorer_input, sr_scorer_sequence = generate_topas_dose_grid(custom_pixel_spacing,
+                                                                        custom_shape,
+                                                                        scorer_relative_position, output_path,
+                                                                        output_type, muen_path,
+                                                                        True,
+                                                                        generate_sr,
+                                                                        TG43=False)
+        else:
+            offsets = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
+            scorer_input, sr_scorer_sequence = generate_topas_dose_grid(plan.dosimetry.pixel_spacing,
+                                                                        plan.dosimetry.dose_grid_shape,
+                                                                        np.asarray(
+                                                                            [0, 0, 0]), output_path,
+                                                                        output_type, muen_path,
+                                                                        False,
+                                                                        generate_sr=generate_sr, TG43=True)
+
+        full_input_file += scorer_input + "\n\n" + add
         text_file = open(path_to_save_input_file, "w")
         text_file.write(full_input_file)
         text_file.close()
-        offsets = np.asarray(plan.dosimetry.image_position_in_patient) - np.asarray(plan.structures.x_y_z_origin)
 
         if generate_sr:
             density_sequence = NUM_generator("HAS PROPERTIES",
@@ -139,25 +157,43 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             flipped = False
 
         geo_string, new_shape, offsets, sr_geo_sequence = generate_topas_input_string_and_3d_mapping(plan.structures,
-                                                                                    list_of_desired_structures,
-                                                                                    material_dict, path_to_save_index,
-                                                                                    flip, crop, crop_margin, sym,
+                                                                                                     list_of_desired_structures,
+                                                                                                     material_dict,
+                                                                                                     path_to_save_index,
+                                                                                                     flip, crop,
+                                                                                                     crop_margin, sym,
                                                                                                      generate_sr=generate_sr)
         transx = origin[0] + (new_shape[2] * voxel_size_x - voxel_size_x) / 2
         transy = origin[1] + (new_shape[1] * voxel_size_y - voxel_size_y) / 2
         transz = origin[2] + flip * (new_shape[0] * voxel_size_z - voxel_size_z) / 2
 
         if custom_dose_grid is not None:
-            offsets = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray([transx, transy, transz])
-
-        full_input_file, sr_scorer_sequence = generate_topas_dose_grid(plan.structures.z_y_x_spacing,
-                                                         new_shape,
-                                                         [0, 0, 0], output_path,
-                                                         output_type, muen_path, custom_dose_grid, generate_sr,
-                                                                       TG43=False)
+            custom_pixel_spacing = custom_dose_grid["pixel_spacing"]
+            custom_shape = custom_dose_grid["shape"]
+            offsets = custom_dose_grid["scorer_origin"] - np.asarray(
+                [(custom_shape[2] * custom_pixel_spacing[2] - custom_pixel_spacing[2]) / 2,
+                 (custom_shape[1] * custom_pixel_spacing[1] - custom_pixel_spacing[1]) / 2,
+                 flip * (custom_shape[0] * custom_pixel_spacing[0] - custom_pixel_spacing[0]) / 2])
+            scorer_relative_position = np.asarray(custom_dose_grid["scorer_origin"]) - np.asarray(
+                [transx, transy, transz])
+            full_input_file, sr_scorer_sequence = generate_topas_dose_grid(custom_pixel_spacing,
+                                                                           custom_shape,
+                                                                           scorer_relative_position, output_path,
+                                                                           output_type, muen_path,
+                                                                           True,
+                                                                           generate_sr,
+                                                                           TG43=False)
+        else:
+            full_input_file, sr_scorer_sequence = generate_topas_dose_grid(plan.structures.z_y_x_spacing,
+                                                                           new_shape,
+                                                                           [0, 0, 0], output_path,
+                                                                           output_type, muen_path, False, generate_sr,
+                                                                           TG43=False)
         full_input_file += "\n\n"
         trans = np.asarray([transx, transy, transz]) + np.asarray([offsets[2], offsets[1], offsets[0]])
-        seeds_text_input, air_kerma_strength, sr_source_sequence = generate_topas_seed_string(plan, photon_per_seed, trans, generate_sr=generate_sr)
+        seeds_text_input, air_kerma_strength, sr_source_sequence = generate_topas_seed_string(plan, photon_per_seed,
+                                                                                              trans,
+                                                                                              generate_sr=generate_sr)
         full_input_file += seeds_text_input + "\n\n"
         full_input_file += geo_string + "\n\n" + add
 
@@ -337,12 +373,9 @@ def generate_topas_input_string_and_3d_mapping(structures: Structures, list_of_d
 
 
 def generate_topas_dose_grid(voxel_spacing, scorer_shape, scorer_center, output_path, output_type, muen_path,
-                             custom_dose_grid=None, generate_sr=True, TG43=False):
-    if custom_dose_grid is not None:
+                             custom_dose_grid=False, generate_sr=True, TG43=False):
+    if custom_dose_grid:
         defined_from = "Custom dose grid"
-        voxel_spacing = custom_dose_grid["voxel_spacing"]
-        scorer_shape = custom_dose_grid["scorer_shape"]
-        scorer_center = custom_dose_grid["scorer_center"]
     else:
         if TG43:
             defined_from = "Clinical dose grid"
@@ -395,7 +428,9 @@ def generate_topas_seed_string(plan: LDRBrachyPlan, photon_per_seed: int, world_
     air_kerma_strength = None
     sr_source_sequence = None
     for sources in plan.list_of_sources:
-        sources_string, air_kerma_strength, sr_source_sequence = generate_sources_topas_string(sources, photon_per_seed, world_trans, False, generate_sr)
+        sources_string, air_kerma_strength, sr_source_sequence = generate_sources_topas_string(sources, photon_per_seed,
+                                                                                               world_trans, False,
+                                                                                               generate_sr)
         all_sources_string += sources_string + "\n\n"
 
     return all_sources_string, air_kerma_strength, sr_source_sequence
