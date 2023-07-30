@@ -470,6 +470,30 @@ def generate_sources_topas_string(source: Sources, photon_per_seed, world_offset
                                                                       source.positions[:, 1] - world_offset[1],
                                                                       source.positions[:, 2] - world_offset[2],
                                                                       photon_per_seed * source.positions.shape[0])
+    elif source.source_manufacturer == "IsoAid" and source.source_isotope_name == "I-125":
+        air_kerma_strength = iodine125_iso_aid_iai_125a.AIR_KERMA_STRENGTH
+        air_kerma_strength_units = "Gy cm^2/history"
+        if not time_feature:
+            seed_model = "iodine125_iso_aid_iai_125a.iodine125_iso_aid_iai_125a_multiseed"
+            sources_topas_string = iodine125_iso_aid_iai_125a.iodine125_iso_aid_iai_125a_multiseed(source.positions.shape[0],
+                                                                                       (source.positions[:, 0] -
+                                                                                        world_offset[0]) / 10,
+                                                                                       (source.positions[:, 1] -
+                                                                                        world_offset[1]) / 10,
+                                                                                       (source.positions[:, 2] -
+                                                                                        world_offset[2]) / 10,
+                                                                                       0,
+                                                                                       0,
+                                                                                       0,
+                                                                                       histories_per_seed=photon_per_seed)
+        else:
+            times = np.ones(source.positions.shape[0])
+            seed_model = "iodine125_iso_aid_iai_125a_time_features"
+            sources_topas_string = iodine125_iso_aid_iai_125a.iodine125_iso_aid_iai_125a_time_features(source.positions.shape[0], times,
+                                                                      source.positions[:, 0] - world_offset[0],
+                                                                      source.positions[:, 1] - world_offset[1],
+                                                                      source.positions[:, 2] - world_offset[2],
+                                                                      photon_per_seed * source.positions.shape[0])
 
     else:
         raise NotImplementedError

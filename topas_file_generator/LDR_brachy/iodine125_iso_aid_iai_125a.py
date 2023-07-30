@@ -309,6 +309,48 @@ def phsp_source(phase_space_directory, index, random_choice=False, nb_of_phase_s
         topas_parameters_filename = '"' + os.path.join(phase_space_directory, name_of_phsp_per_index) + '"'
     return PHSP_SOURCE_WITH_INDEX.substitute(phase_space_filename=topas_parameters_filename, index=index)
 
+def iodine125_iso_aid_iai_125a_time_features(number_of_dwells,
+                                       dwell_times,
+                                       trans_in_mm_x,
+                                       trans_in_mm_y,
+                                       trans_in_mm_z,
+                                       total_histories=100000):
+    time_line = TIMELINE_PARAMETERS.substitute(number_of_dwells=number_of_dwells)
+
+    group_component_params = group_component_seeds(parent=r'"World"', group_trans_x_in_cm='Tf/PositionX/Value mm',
+                                                   group_trans_y_in_cm='Tf/PositionY/Value mm',
+                                                   group_trans_z_in_cm='Tf/PositionZ/Value mm')
+
+    volumetric_source_params = volumetric_source('Tf/HistoriesProportionalToDwellTimes/Value', 0)
+
+    histories_params = get_histories_proportional_to_dwell_times(number_of_dwells, dwell_times, total_histories)
+
+    position_x_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_x,
+                                                               parameter_name='PositionX',
+                                                               unit='mm')
+
+    position_y_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_y,
+                                                               parameter_name='PositionY',
+                                                               unit='mm')
+
+    position_z_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_z,
+                                                               parameter_name='PositionZ',
+                                                               unit='mm')
+
+    time_features_params = histories_params + position_x_params + position_y_params + position_z_params
+
+    source = SEED_GEOMETRY_WITH_INDEX.substitute(index=0,
+                                                 trans_x='0 mm',
+                                                 trans_y='0 mm',
+                                                 trans_z='0 mm',
+                                                 rot_x='0.0 deg',
+                                                 rot_y='0.0 deg',
+                                                 rot_z='0.0 deg')
+
+    return MATERIALS + source + time_line + volumetric_source_params + group_component_params + time_features_params + SEED_EXTRA_PARAMETERS_NO_INDEX
 
 def iodine125_iso_aid_iai_125a_multiseed(number_of_seeds,
                                          positions_in_cm_x,
