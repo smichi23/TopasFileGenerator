@@ -12,4 +12,5 @@ MATERIAL_DEFINITION_TABLE = {"TG186Prostate": TG186Prostate,
                              "TG186Liver": TG186Liver,
                              "TG186Heart": TG186Heart,
                              "TG186Water": TG186Water,
-                             "CALCIFICATION_ICRU46": CALCIFICATION_ICRU46}
+                             "CALCIFICATION_ICRU46": CALCIFICATION_ICRU46,
+                             "ICRPRectum": ICRPRectum}
