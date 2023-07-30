@@ -6,8 +6,8 @@ import random
 from topas_file_generator.HDR_brachy.iridium192_flexisource import TIMELINE_PARAMETERS, \
     get_histories_proportional_to_dwell_times, get_positions_time_features_from_array, EXTRA_PARAMETERS, group_component
 
-AIR_KERMA_STRENGTH = 2.058e-08
-AIR_KERMA_STRENGTH_STD = 2e-12
+# / 100 / 3600 / 1.5951 to get in Gy cm^3/histories (1.5951 is average photons per desintegration)
+AIR_KERMA_STRENGTH = ((2.0803e-08 / 100) / 3600) / 1.5951  # Gy cm^2/histories
 # FROM https://onlinelibrary-wiley-com.acces.bibl.ulaval.ca/doi/pdf/10.1002/%28SICI%291098-2388%28199705/06%2913%3A3%3C157%3A%3AAID-SSU2%3E3.0.CO%3B2-6 59.6 days
 MEAN_HALF_LIFE = 1430.4  # hours
 
@@ -297,17 +297,3 @@ def iodine125_selectseed_multiseed(number_of_seeds,
                                                                                             rot_z='0.0 deg')
 
         return MATERIALS + group_component_params + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
-
-# import numpy as np
-# positions_in_cm_x = np.array([1, 2, -1, 0.5])
-# positions_in_cm_y = np.array([1, 0, 0, 0.5])
-# positions_in_cm_z = np.array([-1, -1, 1, 0.5])
-# phase_space_directory = PHASE_SPACE_DIRECTORY = '/home/fberumenm/topas_workdir/templates'
-# SOURCE = iodine125_selectseed_multiseed(number_of_seeds=4,
-#                                         positions_in_cm_x=positions_in_cm_x,
-#                                         positions_in_cm_y=positions_in_cm_y,
-#                                         positions_in_cm_z=positions_in_cm_z,
-#                                         phsp=True,
-#                                         phase_space_directory = phase_space_directory)
-#
-# print(SOURCE)

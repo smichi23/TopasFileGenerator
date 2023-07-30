@@ -1,4 +1,16 @@
+import os
 from string import Template
+
+from numpy import random
+
+# with LDR_physics FROM AUDRAN ET fRANCISCO
+from topas_file_generator.HDR_brachy.iridium192_flexisource import TIMELINE_PARAMETERS, \
+    get_histories_proportional_to_dwell_times, get_positions_time_features_from_array, EXTRA_PARAMETERS, group_component
+
+# / 100 / 3600 / 1.5951 to get in Gy cm^3/histories (1.5951 is average photons per desintegration)
+AIR_KERMA_STRENGTH = ((2.1223e-08 / 100) / 3600) / 1.5951  # Gy cm^2/histories
+# FROM https://onlinelibrary-wiley-com.acces.bibl.ulaval.ca/doi/pdf/10.1002/%28SICI%291098-2388%28199705/06%2913%3A3%3C157%3A%3AAID-SSU2%3E3.0.CO%3B2-6 59.6 days
+MEAN_HALF_LIFE = 1430.4  # hours
 
 MATERIALS = """
 ###### MATERIALS #######
@@ -10,6 +22,16 @@ sv:Ma/MatSilverRod/Components = 1 "Silver"
 uv:Ma/MatSilverRod/Fractions  = 1 1
 d:Ma/MatSilverRod/Density     = 10.5 g/cm3
 """
+
+GROUP_OF_SEEDS_GROUP_COMPONENT = Template("""
+s:Ge/GroupOfSeeds/Type              = "Group"
+s:Ge/GroupOfSeeds/Parent            = ${parent}
+b:Ge/GroupOfSeeds/IsParallel        = "True"
+s:Ge/GroupOfSeeds/ParallelWorldName = "SeedsWorld"
+d:Ge/GroupOfSeeds/TransX            = ${group_trans_x}
+d:Ge/GroupOfSeeds/TransY            = ${group_trans_y}
+d:Ge/GroupOfSeeds/TransZ            = ${group_trans_z}
+""")
 
 SEED_GEOMETRY_WITH_INDEX = Template("""
 s:Ge/IsoAidSeed${index}/Type              = "Group"
@@ -255,42 +277,98 @@ uv:So/ActiveSource${index}/BeamEnergySpectrumWeightsUnscaled = 7 0.149 0.401 0.7
 uv:So/ActiveSource${index}/BeamEnergySpectrumWeights = 0.6269199 * So/ActiveSource${index}/BeamEnergySpectrumWeightsUnscaled
 """)
 
+PHSP_SOURCE_WITH_INDEX = Template("""
+##### PHASE SPACE SOURCE ######
+s:So/IAI125APhSp${index}/Type                            = "PhaseSpace"
+s:So/IAI125APhSp${index}/PhaseSpaceFileName              = ${phase_space_filename}
+s:So/IAI125APhSp${index}/Component                       = "IAI125A${index}"
+b:So/IAI125APhSp${index}/PhaseSpaceIncludeEmptyHistories = "F"
+b:So/IAI125APhSp${index}/PhaseSpacePreCheck              = "F"
+""")
+
+
+def group_component_seeds(parent, group_trans_x_in_cm, group_trans_y_in_cm, group_trans_z_in_cm):
+    group_component_seeds_params = GROUP_OF_SEEDS_GROUP_COMPONENT.substitute(parent=parent,
+                                                                             group_trans_x=group_trans_x_in_cm,
+                                                                             group_trans_y=group_trans_y_in_cm,
+                                                                             group_trans_z=group_trans_z_in_cm)
+    return group_component_seeds_params
 
 def volumetric_source(histories_per_seed,index):
     return VOLUMETRIC_SOURCE_WITH_INDEX.substitute(histories_per_seed=histories_per_seed, index=index)
 
 
-def phsp_source(histories_per_seed,index):
-    return "\nphsp for this source model needs to be implemented" + str(index)
+def phsp_source(phase_space_directory, index, random_choice=False, nb_of_phase_spaces=100):
+    if random_choice:
+        phsp_file_number = random.randint(0, nb_of_phase_spaces - 1)
+        name_of_phsp_per_index = 'phase_space_iai125a' + '_{ind}'.format(ind=str(phsp_file_number))
+        topas_parameters_filename = '"' + os.path.join(phase_space_directory, name_of_phsp_per_index) + '"'
+
+    else:
+        name_of_phsp_per_index = 'phase_space_iai125a' + '_{ind}'.format(ind=str(index))
+        topas_parameters_filename = '"' + os.path.join(phase_space_directory, name_of_phsp_per_index) + '"'
+    return PHSP_SOURCE_WITH_INDEX.substitute(phase_space_filename=topas_parameters_filename, index=index)
 
 
-def iodine125_iso_aid_iai_125a_multiseed(number_of_seeds, positions_in_cm_x, positions_in_cm_y, positions_in_cm_z, histories_per_seed = '100', phsp = False):
+def iodine125_iso_aid_iai_125a_multiseed(number_of_seeds,
+                                         positions_in_cm_x,
+                                         positions_in_cm_y,
+                                         positions_in_cm_z,
+                                         group_trans_x_in_cm=0,
+                                         group_trans_y_in_cm=0,
+                                         group_trans_z_in_cm=0,
+                                         parent='"World"',
+                                         histories_per_seed = '100',
+                                         phsp = False,
+                                         phase_space_directory='my_directory',
+                                         random_phsp_choice=False):
+    group_component_params = group_component_seeds(parent=parent,
+                                                   group_trans_x_in_cm=str(group_trans_x_in_cm) + ' cm',
+                                                   group_trans_y_in_cm=str(group_trans_y_in_cm) + ' cm',
+                                                   group_trans_z_in_cm=str(group_trans_z_in_cm) + ' cm')
     geometry_parameters_multiseed_with_index = ''
     if phsp:
         phsp_sources = ''
         for index in range(number_of_seeds):
-            phsp_sources += phsp_source(histories_per_seed, index)
+
+            if random_phsp_choice:
+                phsp_sources += phsp_source(phase_space_directory, index, random_choice=True)
+            else:
+                phsp_sources += phsp_source(phase_space_directory, index)
+
             geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
-                                                                                            trans_x=str(positions_in_cm_x[index])+' cm',
-                                                                                            trans_y=str(positions_in_cm_y[index])+' cm',
-                                                                                            trans_z=str(positions_in_cm_z[index])+' cm',
+                                                                                            trans_x=str(
+                                                                                                positions_in_cm_x[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_y=str(
+                                                                                                positions_in_cm_y[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_z=str(
+                                                                                                positions_in_cm_z[
+                                                                                                    index]) + ' cm',
                                                                                             rot_x='0.0 deg',
                                                                                             rot_y='0.0 deg',
                                                                                             rot_z='0.0 deg')
 
-        return MATERIALS + geometry_parameters_multiseed_with_index + phsp_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+        return MATERIALS + group_component_params + geometry_parameters_multiseed_with_index + phsp_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
 
     else:
         volumetric_sources = ''
         for index in range(number_of_seeds):
-            volumetric_sources += volumetric_source(histories_per_seed,index)
+            volumetric_sources += volumetric_source(histories_per_seed, index)
             geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
-                                                                                            trans_x=str(positions_in_cm_x[index])+' cm',
-                                                                                            trans_y=str(positions_in_cm_y[index])+' cm',
-                                                                                            trans_z=str(positions_in_cm_z[index])+' cm',
+                                                                                            trans_x=str(
+                                                                                                positions_in_cm_x[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_y=str(
+                                                                                                positions_in_cm_y[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_z=str(
+                                                                                                positions_in_cm_z[
+                                                                                                    index]) + ' cm',
                                                                                             rot_x='0.0 deg',
                                                                                             rot_y='0.0 deg',
                                                                                             rot_z='0.0 deg')
 
-        return MATERIALS + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+        return MATERIALS + group_component_params + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
 
