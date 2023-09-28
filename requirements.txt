@@ -1,3 +1,4 @@
 numpy~=1.22.3
 setuptools~=57.0.0
+dicom_sr_builder @ git+https://gitlab.chudequebec.ca/sam23/dicom-sr-builder.git
 dicom_rt_context_extractor @ git+https://gitlab.chudequebec.ca/sam23/dicom_rt_context_extractor.git
