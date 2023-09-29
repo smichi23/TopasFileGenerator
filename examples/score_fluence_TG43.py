@@ -1,3 +1,19 @@
+# Copyright (C) 2023 Samuel Ouellet, Francisco Berumen and Luc Beaulieu
+
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+
 from topas_file_generator.HDR_brachy.iridium192_TG186 import iridium192_TG186
 from topas_file_generator.scorers.fluence_scorer_TG43 import air_kerma_strength_fluence_scorer_and_geometry_TG43
 from topas_file_generator.general_parameters_commands.overall_control_parameters import overall_control_parameters
