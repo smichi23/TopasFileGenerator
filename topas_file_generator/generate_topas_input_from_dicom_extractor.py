@@ -143,7 +143,7 @@ def generate_whole_tg43_permanent_implant_topas_input_file(plan: LDRBrachyPlan, 
         else:
             all_sr_sequence = None
 
-        meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / air_kerma_strength,
+        meta_data_dict = {"image_position_offset": offsets, "dose_factor_offset": 1 / (air_kerma_strength *total_seeds) ,
                           "flipped": flipped}
 
         return meta_data_dict, all_sr_sequence
@@ -238,7 +238,7 @@ def generate_whole_topas_input_file(plan: LDRBrachyPlan, total_particles: int, l
             all_sr_sequence = None
 
         meta_data_dict = {"image_position_offset": np.asarray([offsets[2], offsets[1], offsets[0]]),
-                          "dose_factor_offset": 1 / air_kerma_strength,
+                          "dose_factor_offset": 1 / (air_kerma_strength *total_seeds),
                           "flipped": flipped}
 
         return meta_data_dict, all_sr_sequence
