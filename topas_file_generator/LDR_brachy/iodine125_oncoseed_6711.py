@@ -15,6 +15,14 @@
 
 from string import Template
 import os
+import random
+from topas_file_generator.HDR_brachy.iridium192_flexisource import TIMELINE_PARAMETERS, \
+    get_histories_proportional_to_dwell_times, get_positions_time_features_from_array, EXTRA_PARAMETERS, group_component
+
+# / 100 / 3600 / 1.5951 to get in Gy cm^3/histories (1.5951 is average photons per desintegration)
+AIR_KERMA_STRENGTH = ((1.9544e-08 / 100) / 3600) / 1.5951  # Gy cm^2/histories
+# FROM https://onlinelibrary-wiley-com.acces.bibl.ulaval.ca/doi/pdf/10.1002/%28SICI%291098-2388%28199705/06%2913%3A3%3C157%3A%3AAID-SSU2%3E3.0.CO%3B2-6 59.6 days
+MEAN_HALF_LIFE = 1430.4  # hours
 
 MATERIALS = """
 ##### MATERIALS ######
@@ -23,9 +31,21 @@ uv:Ma/MatRadioMatrix/Fractions = 3 0.5416 0.30396 0.15444
 d:Ma/MatRadioMatrix/Density    = 6.2 g/cm3
 """
 
+GROUP_OF_SEEDS_GROUP_COMPONENT = Template("""
+s:Ge/GroupOfSeeds/Type              = "Group"
+s:Ge/GroupOfSeeds/Parent            = ${parent}
+b:Ge/GroupOfSeeds/IsParallel        = "True"
+s:Ge/GroupOfSeeds/ParallelWorldName = "SeedsWorld"
+d:Ge/GroupOfSeeds/TransX            = ${group_trans_x}
+d:Ge/GroupOfSeeds/TransY            = ${group_trans_y}
+d:Ge/GroupOfSeeds/TransZ            = ${group_trans_z}
+""")
+
 SEED_GEOMETRY_WITH_INDEX = Template("""
 s:Ge/OncoSeed${index}/Type   = "Group"
-s:Ge/OncoSeed${index}/Parent = "World"
+s:Ge/OncoSeed${index}/Parent = "GroupOfSeeds"
+b:Ge/OncoSeed${index}/IsParallel        = "True"
+s:Ge/OncoSeed${index}/ParallelWorldName = "SeedsWorld"
 d:Ge/OncoSeed${index}/TransX = ${trans_x}
 d:Ge/OncoSeed${index}/TransY = ${trans_y}
 d:Ge/OncoSeed${index}/TransZ = ${trans_z}
@@ -318,13 +338,27 @@ b:So/OncoSeedPhSp${index}/PhaseSpacePreCheck              = "F"
 """)
 
 
-def volumetric_source(histories_per_seed,index):
+def group_component_seeds(parent, group_trans_x_in_cm, group_trans_y_in_cm, group_trans_z_in_cm):
+    group_component_seeds_params = GROUP_OF_SEEDS_GROUP_COMPONENT.substitute(parent=parent,
+                                                                             group_trans_x=group_trans_x_in_cm,
+                                                                             group_trans_y=group_trans_y_in_cm,
+                                                                             group_trans_z=group_trans_z_in_cm)
+    return group_component_seeds_params
+
+
+def volumetric_source(histories_per_seed, index):
     return VOLUMETRIC_SOURCE_WITH_INDEX.substitute(histories_per_seed=histories_per_seed, index=index)
 
 
-def phsp_source(phase_space_directory, index):
-    name_of_phsp_per_index = 'phase_space_oncoseed' + '_{ind}'.format(ind=str(index))
-    topas_parameters_filename = '"'+os.path.join(phase_space_directory, name_of_phsp_per_index)+'"'
+def phsp_source(phase_space_directory, index, random_choice=False, nb_of_phase_spaces=100):
+    if random_choice:
+        phsp_file_number = random.randint(0, nb_of_phase_spaces - 1)
+        name_of_phsp_per_index = 'phase_space_oncoseed_6711' + '_{ind}'.format(ind=str(phsp_file_number))
+        topas_parameters_filename = '"' + os.path.join(phase_space_directory, name_of_phsp_per_index) + '"'
+
+    else:
+        name_of_phsp_per_index = 'phase_space_oncoseed_6711' + '_{ind}'.format(ind=str(index))
+        topas_parameters_filename = '"' + os.path.join(phase_space_directory, name_of_phsp_per_index) + '"'
     return PHSP_SOURCE_WITH_INDEX.substitute(phase_space_filename=topas_parameters_filename, index=index)
 
 
@@ -332,51 +366,104 @@ def iodine125_oncoseed_6711_multiseed(number_of_seeds,
                                       positions_in_cm_x,
                                       positions_in_cm_y,
                                       positions_in_cm_z,
+                                      group_trans_x_in_cm=0,
+                                      group_trans_y_in_cm=0,
+                                      group_trans_z_in_cm=0,
+                                      parent='"World"',
                                       histories_per_seed='100',
                                       phsp=False,
-                                      phase_space_directory='my_directory'):
+                                      phase_space_directory='my_directory',
+                                      random_phsp_choice=False):
+    group_component_params = group_component_seeds(parent=parent,
+                                                   group_trans_x_in_cm=str(group_trans_x_in_cm) + ' cm',
+                                                   group_trans_y_in_cm=str(group_trans_y_in_cm) + ' cm',
+                                                   group_trans_z_in_cm=str(group_trans_z_in_cm) + ' cm')
     geometry_parameters_multiseed_with_index = ''
     if phsp:
         phsp_sources = ''
         for index in range(number_of_seeds):
-            phsp_sources += phsp_source(phase_space_directory, index)
+
+            if random_phsp_choice:
+                phsp_sources += phsp_source(phase_space_directory, index, random_choice=True)
+            else:
+                phsp_sources += phsp_source(phase_space_directory, index)
+
             geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
-                                                                                            trans_x=str(positions_in_cm_x[index])+' cm',
-                                                                                            trans_y=str(positions_in_cm_y[index])+' cm',
-                                                                                            trans_z=str(positions_in_cm_z[index])+' cm',
+                                                                                            trans_x=str(
+                                                                                                positions_in_cm_x[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_y=str(
+                                                                                                positions_in_cm_y[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_z=str(
+                                                                                                positions_in_cm_z[
+                                                                                                    index]) + ' cm',
                                                                                             rot_x='0.0 deg',
                                                                                             rot_y='0.0 deg',
                                                                                             rot_z='0.0 deg')
 
-        return MATERIALS + geometry_parameters_multiseed_with_index + phsp_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+        return MATERIALS + group_component_params + geometry_parameters_multiseed_with_index + phsp_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
 
     else:
         volumetric_sources = ''
         for index in range(number_of_seeds):
-            volumetric_sources += volumetric_source(histories_per_seed,index)
+            volumetric_sources += volumetric_source(histories_per_seed, index)
             geometry_parameters_multiseed_with_index += SEED_GEOMETRY_WITH_INDEX.substitute(index=index,
-                                                                                            trans_x=str(positions_in_cm_x[index])+' cm',
-                                                                                            trans_y=str(positions_in_cm_y[index])+' cm',
-                                                                                            trans_z=str(positions_in_cm_z[index])+' cm',
+                                                                                            trans_x=str(
+                                                                                                positions_in_cm_x[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_y=str(
+                                                                                                positions_in_cm_y[
+                                                                                                    index]) + ' cm',
+                                                                                            trans_z=str(
+                                                                                                positions_in_cm_z[
+                                                                                                    index]) + ' cm',
                                                                                             rot_x='0.0 deg',
                                                                                             rot_y='0.0 deg',
                                                                                             rot_z='0.0 deg')
 
-        return MATERIALS + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
+        return MATERIALS + group_component_params + geometry_parameters_multiseed_with_index + volumetric_sources + SEED_EXTRA_PARAMETERS_NO_INDEX
 
 
+def iodine125_oncoseed_6711_time_features(number_of_dwells,
+                                          dwell_times,
+                                          trans_in_mm_x,
+                                          trans_in_mm_y,
+                                          trans_in_mm_z,
+                                          total_histories=100000):
+    time_line = TIMELINE_PARAMETERS.substitute(number_of_dwells=number_of_dwells)
 
-# import numpy as np
-# positions_in_cm_x = np.array([1, 2, -1, 0.5])
-# positions_in_cm_y = np.array([1, 0, 0, 0.5])
-# positions_in_cm_z = np.array([-1, -1, 1, 0.5])
-# phase_space_directory = PHASE_SPACE_DIRECTORY = '/Users/fberumen/Documents/topas_workdir/templates/phsp'
-# SOURCE = iodine125_oncoseed_6711_multiseed(number_of_seeds=4,
-#                                         positions_in_cm_x=positions_in_cm_x,
-#                                         positions_in_cm_y=positions_in_cm_y,
-#                                         positions_in_cm_z=positions_in_cm_z,
-#                                         phsp=True,
-#                                         phase_space_directory = phase_space_directory)
-#
-# print(SOURCE)
+    group_component_params = group_component_seeds(parent=r'"World"', group_trans_x_in_cm='Tf/PositionX/Value mm',
+                                                   group_trans_y_in_cm='Tf/PositionY/Value mm',
+                                                   group_trans_z_in_cm='Tf/PositionZ/Value mm')
 
+    volumetric_source_params = volumetric_source('Tf/HistoriesProportionalToDwellTimes/Value', 0)
+
+    histories_params = get_histories_proportional_to_dwell_times(number_of_dwells, dwell_times, total_histories)
+
+    position_x_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_x,
+                                                               parameter_name='PositionX',
+                                                               unit='mm')
+
+    position_y_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_y,
+                                                               parameter_name='PositionY',
+                                                               unit='mm')
+
+    position_z_params = get_positions_time_features_from_array(number_of_dwells=number_of_dwells,
+                                                               values_array=trans_in_mm_z,
+                                                               parameter_name='PositionZ',
+                                                               unit='mm')
+
+    time_features_params = histories_params + position_x_params + position_y_params + position_z_params
+
+    source = SEED_GEOMETRY_WITH_INDEX.substitute(index=0,
+                                                 trans_x='0 mm',
+                                                 trans_y='0 mm',
+                                                 trans_z='0 mm',
+                                                 rot_x='0.0 deg',
+                                                 rot_y='0.0 deg',
+                                                 rot_z='0.0 deg')
+
+    return MATERIALS + source + time_line + volumetric_source_params + group_component_params + time_features_params + SEED_EXTRA_PARAMETERS_NO_INDEX
