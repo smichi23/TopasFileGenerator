@@ -55,10 +55,112 @@ d:Ge/OncoSeed${index}/RotX   = ${rot_x}
 d:Ge/OncoSeed${index}/RotY   = ${rot_y}
 d:Ge/OncoSeed${index}/RotZ   = ${rot_z}
 
+##### SHIELDING #####
+
+s:Ge/ShieldingGeo${index}/Type              = "Group"
+s:Ge/ShieldingGeo${index}/Parent            = "OncoSeed${index}"
+b:Ge/ShieldingGeo${index}/IsParallel        = "True"
+s:Ge/ShieldingGeo${index}/ParallelWorldName = "SeedsWorld"
+
+
+#=====================
+#Cylinder of Titanium
+#=====================
+
+s:Ge/TitaniumCylinder${index}/Type         = "TsCylinder"
+s:Ge/TitaniumCylinder${index}/Parent       = "ShieldingGeo${index}"
+s:Ge/TitaniumCylinder${index}/Material     = "Titanium"
+d:Ge/TitaniumCylinder${index}/RMin         = 0.33 mm
+d:Ge/TitaniumCylinder${index}/RMax         = 0.40 mm
+d:Ge/TitaniumCylinder${index}/SPhi         = 180. deg
+d:Ge/TitaniumCylinder${index}/DPhi         = 360. deg
+d:Ge/TitaniumCylinder${index}/HL           = 1.875 mm
+d:Ge/TitaniumCylinder${index}/TransX       = 0. mm
+d:Ge/TitaniumCylinder${index}/TransY       = 0. mm
+d:Ge/TitaniumCylinder${index}/TransZ       = 0. mm
+d:Ge/TitaniumCylinder${index}/RotX         = 0. deg
+d:Ge/TitaniumCylinder${index}/RotY         = 0. deg
+d:Ge/TitaniumCylinder${index}/RotZ         = 0. deg
+s:Ge/TitaniumCylinder${index}/Color        = "blue"
+s:Ge/TitaniumCylinder${index}/DrawingStyle = "FullWireFrame"
+b:Ge/TitaniumCylinder${index}/IsParallel   = "T"
+s:Ge/TitaniumCylinder${index}/ParallelWorldName = "SeedsWorld"
+
+#===============================
+#Left half-sphere of Titanium 
+#===============================
+
+s:Ge/TitaniumLeftCap${index}/Type         = "TsSphere"
+s:Ge/TitaniumLeftCap${index}/Parent       = "ShieldingGeo${index}"
+s:Ge/TitaniumLeftCap${index}/Material     = "Titanium"
+d:Ge/TitaniumLeftCap${index}/RMin         = 0. mm
+d:Ge/TitaniumLeftCap${index}/RMax         = 0.4 mm
+d:Ge/TitaniumLeftCap${index}/SPhi         = 0. deg
+d:Ge/TitaniumLeftCap${index}/DPhi         = 360. deg
+d:Ge/TitaniumLeftCap${index}/STheta       = 0. deg
+d:Ge/TitaniumLeftCap${index}/DTheta       = 90. deg
+d:Ge/TitaniumLeftCap${index}/TransX       = 0. mm
+d:Ge/TitaniumLeftCap${index}/TransY       = 0. mm
+d:Ge/TitaniumLeftCap${index}/TransZ       = 1.875 mm
+d:Ge/TitaniumLeftCap${index}/RotX         = 0. deg
+d:Ge/TitaniumLeftCap${index}/RotY         = 0. deg
+d:Ge/TitaniumLeftCap${index}/RotZ         = 0. deg
+s:Ge/TitaniumLeftCap${index}/DrawingStyle = "FullWireFrame"
+s:Ge/TitaniumLeftCap${index}/Color        = "blue"
+b:Ge/TitaniumLeftCap${index}/IsParallel   = "T"
+s:Ge/TitaniumLeftCap${index}/ParallelWorldName = "SeedsWorld"
+
+#================================
+#Right half-sphere of titanium
+#================================
+
+s:Ge/TitaniumRightCap${index}/Type         = "TsSphere"
+s:Ge/TitaniumRightCap${index}/Parent       = "ShieldingGeo${index}"
+s:Ge/TitaniumRightCap${index}/Material     = "Titanium"
+d:Ge/TitaniumRightCap${index}/RMin         = 0. mm
+d:Ge/TitaniumRightCap${index}/RMax         = 0.4 mm
+d:Ge/TitaniumRightCap${index}/SPhi         = 0. deg
+d:Ge/TitaniumRightCap${index}/DPhi         = 360. deg
+d:Ge/TitaniumRightCap${index}/STheta       = 0. deg
+d:Ge/TitaniumRightCap${index}/DTheta       = 90. deg
+d:Ge/TitaniumRightCap${index}/TransX       = 0. mm
+d:Ge/TitaniumRightCap${index}/TransY       = 0. mm
+d:Ge/TitaniumRightCap${index}/TransZ       = -1.875 mm
+d:Ge/TitaniumRightCap${index}/RotX         = 180. deg
+d:Ge/TitaniumRightCap${index}/RotY         = 0. deg
+d:Ge/TitaniumRightCap${index}/RotZ         = 0. deg
+s:Ge/TitaniumRightCap${index}/DrawingStyle = "FullWireFrame"
+s:Ge/TitaniumRightCap${index}/Color        = "blue"
+b:Ge/TitaniumRightCap${index}/IsParallel   = "T"
+s:Ge/TitaniumRightCap${index}/ParallelWorldName = "SeedsWorld"
+
+#====================
+#Dry Air cylinder
+#====================
+
+s:Ge/DryAirCylinder${index}/Type         = "TsCylinder"
+s:Ge/DryAirCylinder${index}/Parent       = "ShieldingGeo${index}"
+s:Ge/DryAirCylinder${index}/Material     = "G4_AIR"
+d:Ge/DryAirCylinder${index}/RMin         = 0. mm
+d:Ge/DryAirCylinder${index}/RMax         = 0.33 mm
+d:Ge/DryAirCylinder${index}/SPhi         = 0. deg
+d:Ge/DryAirCylinder${index}/DPhi         = 360. deg
+d:Ge/DryAirCylinder${index}/HL           = 1.875 mm
+d:Ge/DryAirCylinder${index}/TransX       = 0. mm
+d:Ge/DryAirCylinder${index}/TransY       = 0. mm
+d:Ge/DryAirCylinder${index}/TransZ       = 0. mm
+d:Ge/DryAirCylinder${index}/RotX         = 0. deg
+d:Ge/DryAirCylinder${index}/RotY         = 0. deg
+d:Ge/DryAirCylinder${index}/RotZ         = 0. deg
+s:Ge/DryAirCylinder${index}/DrawingStyle = "FullWireFrame"
+s:Ge/DryAirCylinder${index}/Color        = "white"
+b:Ge/DryAirCylinder${index}/IsParallel   = "T"
+s:Ge/DryAirCylinder${index}/ParallelWorldName = "SeedsWorld"
+
 ##### SOURCE GEOMETRY #####
 
 s:Ge/ActiveSourceGeometry${index}/Type              = "Group"
-s:Ge/ActiveSourceGeometry${index}/Parent            = "OncoSeed${index}"
+s:Ge/ActiveSourceGeometry${index}/Parent            = "DryAirCylinder${index}"
 b:Ge/ActiveSourceGeometry${index}/IsParallel        = "True"
 s:Ge/ActiveSourceGeometry${index}/ParallelWorldName = "SeedsWorld"
 
@@ -206,107 +308,7 @@ s:Ge/SilverRightEnd${index}/DrawingStyle           = "FullWireFrame"
 b:Ge/SilverRightEnd${index}/IsParallel             = "T"
 s:Ge/SilverRightEnd${index}/ParallelWorldName      = "SeedsWorld"
 
-##### SHIELDING #####
 
-s:Ge/ShieldingGeo${index}/Type              = "Group"
-s:Ge/ShieldingGeo${index}/Parent            = "OncoSeed${index}"
-b:Ge/ShieldingGeo${index}/IsParallel        = "True"
-s:Ge/ShieldingGeo${index}/ParallelWorldName = "SeedsWorld"
-
-
-#=====================
-#Cylinder of Titanium
-#=====================
-
-s:Ge/TitaniumCylinder${index}/Type         = "TsCylinder"
-s:Ge/TitaniumCylinder${index}/Parent       = "ShieldingGeo${index}"
-s:Ge/TitaniumCylinder${index}/Material     = "Titanium"
-d:Ge/TitaniumCylinder${index}/RMin         = 0.33 mm
-d:Ge/TitaniumCylinder${index}/RMax         = 0.40 mm
-d:Ge/TitaniumCylinder${index}/SPhi         = 180. deg
-d:Ge/TitaniumCylinder${index}/DPhi         = 360. deg
-d:Ge/TitaniumCylinder${index}/HL           = 1.875 mm
-d:Ge/TitaniumCylinder${index}/TransX       = 0. mm
-d:Ge/TitaniumCylinder${index}/TransY       = 0. mm
-d:Ge/TitaniumCylinder${index}/TransZ       = 0. mm
-d:Ge/TitaniumCylinder${index}/RotX         = 0. deg
-d:Ge/TitaniumCylinder${index}/RotY         = 0. deg
-d:Ge/TitaniumCylinder${index}/RotZ         = 0. deg
-s:Ge/TitaniumCylinder${index}/Color        = "blue"
-s:Ge/TitaniumCylinder${index}/DrawingStyle = "FullWireFrame"
-b:Ge/TitaniumCylinder${index}/IsParallel   = "T"
-s:Ge/TitaniumCylinder${index}/ParallelWorldName = "SeedsWorld"
-
-#===============================
-#Left half-sphere of Titanium 
-#===============================
-
-s:Ge/TitaniumLeftCap${index}/Type         = "TsSphere"
-s:Ge/TitaniumLeftCap${index}/Parent       = "ShieldingGeo${index}"
-s:Ge/TitaniumLeftCap${index}/Material     = "Titanium"
-d:Ge/TitaniumLeftCap${index}/RMin         = 0. mm
-d:Ge/TitaniumLeftCap${index}/RMax         = 0.4 mm
-d:Ge/TitaniumLeftCap${index}/SPhi         = 0. deg
-d:Ge/TitaniumLeftCap${index}/DPhi         = 360. deg
-d:Ge/TitaniumLeftCap${index}/STheta       = 0. deg
-d:Ge/TitaniumLeftCap${index}/DTheta       = 90. deg
-d:Ge/TitaniumLeftCap${index}/TransX       = 0. mm
-d:Ge/TitaniumLeftCap${index}/TransY       = 0. mm
-d:Ge/TitaniumLeftCap${index}/TransZ       = 1.875 mm
-d:Ge/TitaniumLeftCap${index}/RotX         = 0. deg
-d:Ge/TitaniumLeftCap${index}/RotY         = 0. deg
-d:Ge/TitaniumLeftCap${index}/RotZ         = 0. deg
-s:Ge/TitaniumLeftCap${index}/DrawingStyle = "FullWireFrame"
-s:Ge/TitaniumLeftCap${index}/Color        = "blue"
-b:Ge/TitaniumLeftCap${index}/IsParallel   = "T"
-s:Ge/TitaniumLeftCap${index}/ParallelWorldName = "SeedsWorld"
-
-#================================
-#Right half-sphere of titanium
-#================================
-
-s:Ge/TitaniumRightCap${index}/Type         = "TsSphere"
-s:Ge/TitaniumRightCap${index}/Parent       = "ShieldingGeo${index}"
-s:Ge/TitaniumRightCap${index}/Material     = "Titanium"
-d:Ge/TitaniumRightCap${index}/RMin         = 0. mm
-d:Ge/TitaniumRightCap${index}/RMax         = 0.4 mm
-d:Ge/TitaniumRightCap${index}/SPhi         = 0. deg
-d:Ge/TitaniumRightCap${index}/DPhi         = 360. deg
-d:Ge/TitaniumRightCap${index}/STheta       = 0. deg
-d:Ge/TitaniumRightCap${index}/DTheta       = 90. deg
-d:Ge/TitaniumRightCap${index}/TransX       = 0. mm
-d:Ge/TitaniumRightCap${index}/TransY       = 0. mm
-d:Ge/TitaniumRightCap${index}/TransZ       = -1.875 mm
-d:Ge/TitaniumRightCap${index}/RotX         = 180. deg
-d:Ge/TitaniumRightCap${index}/RotY         = 0. deg
-d:Ge/TitaniumRightCap${index}/RotZ         = 0. deg
-s:Ge/TitaniumRightCap${index}/DrawingStyle = "FullWireFrame"
-s:Ge/TitaniumRightCap${index}/Color        = "blue"
-b:Ge/TitaniumRightCap${index}/IsParallel   = "T"
-s:Ge/TitaniumRightCap${index}/ParallelWorldName = "SeedsWorld"
-
-#====================
-#Dry Air cylinder
-#====================
-
-s:Ge/DryAirCylinder${index}/Type         = "TsCylinder"
-s:Ge/DryAirCylinder${index}/Parent       = "ShieldingGeo${index}"
-s:Ge/DryAirCylinder${index}/Material     = "G4_AIR"
-d:Ge/DryAirCylinder${index}/RMin         = 0. mm
-d:Ge/DryAirCylinder${index}/RMax         = 0.33 mm
-d:Ge/DryAirCylinder${index}/SPhi         = 0. deg
-d:Ge/DryAirCylinder${index}/DPhi         = 360. deg
-d:Ge/DryAirCylinder${index}/HL           = 1.875 mm
-d:Ge/DryAirCylinder${index}/TransX       = 0. mm
-d:Ge/DryAirCylinder${index}/TransY       = 0. mm
-d:Ge/DryAirCylinder${index}/TransZ       = 0. mm
-d:Ge/DryAirCylinder${index}/RotX         = 0. deg
-d:Ge/DryAirCylinder${index}/RotY         = 0. deg
-d:Ge/DryAirCylinder${index}/RotZ         = 0. deg
-s:Ge/DryAirCylinder${index}/DrawingStyle = "FullWireFrame"
-s:Ge/DryAirCylinder${index}/Color        = "white"
-b:Ge/DryAirCylinder${index}/IsParallel   = "T"
-s:Ge/DryAirCylinder${index}/ParallelWorldName = "SeedsWorld"
 """)
 
 SEED_EXTRA_PARAMETERS_NO_INDEX = """
