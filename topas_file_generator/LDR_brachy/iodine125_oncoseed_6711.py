@@ -209,7 +209,7 @@ s:Ge/SilverRightEnd${index}/ParallelWorldName      = "ActiveSourceWorld"
 s:Ge/ShieldingGeo${index}/Type              = "Group"
 s:Ge/ShieldingGeo${index}/Parent            = "OncoSeed${index}"
 b:Ge/ShieldingGeo${index}/IsParallel        = "True"
-s:Ge/ShieldingGeo${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/ShieldingGeo${index}/ParallelWorldName = "SeedsWorld"
 
 
 #=====================
@@ -233,7 +233,7 @@ d:Ge/TitaniumCylinder${index}/RotZ         = 0. deg
 s:Ge/TitaniumCylinder${index}/Color        = "blue"
 s:Ge/TitaniumCylinder${index}/DrawingStyle = "FullWireFrame"
 b:Ge/TitaniumCylinder${index}/IsParallel   = "T"
-s:Ge/TitaniumCylinder${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/TitaniumCylinder${index}/ParallelWorldName = "SeedsWorld"
 
 #===============================
 #Left half-sphere of Titanium 
@@ -257,7 +257,7 @@ d:Ge/TitaniumLeftCap${index}/RotZ         = 0. deg
 s:Ge/TitaniumLeftCap${index}/DrawingStyle = "FullWireFrame"
 s:Ge/TitaniumLeftCap${index}/Color        = "blue"
 b:Ge/TitaniumLeftCap${index}/IsParallel   = "T"
-s:Ge/TitaniumLeftCap${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/TitaniumLeftCap${index}/ParallelWorldName = "SeedsWorld"
 
 #================================
 #Right half-sphere of titanium
@@ -281,7 +281,7 @@ d:Ge/TitaniumRightCap${index}/RotZ         = 0. deg
 s:Ge/TitaniumRightCap${index}/DrawingStyle = "FullWireFrame"
 s:Ge/TitaniumRightCap${index}/Color        = "blue"
 b:Ge/TitaniumRightCap${index}/IsParallel   = "T"
-s:Ge/TitaniumRightCap${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/TitaniumRightCap${index}/ParallelWorldName = "SeedsWorld"
 
 #====================
 #Dry Air cylinder
@@ -304,11 +304,11 @@ d:Ge/DryAirCylinder${index}/RotZ         = 0. deg
 s:Ge/DryAirCylinder${index}/DrawingStyle = "FullWireFrame"
 s:Ge/DryAirCylinder${index}/Color        = "white"
 b:Ge/DryAirCylinder${index}/IsParallel   = "T"
-s:Ge/DryAirCylinder${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/DryAirCylinder${index}/ParallelWorldName = "SeedsWorld"
 """)
 
 SEED_EXTRA_PARAMETERS_NO_INDEX = """
-sv:Ph/Default/LayeredMassGeometryWorlds = 1 "SeedsWorld"
+sv:Ph/Default/LayeredMassGeometryWorlds = 2 "SeedsWorld" "ActiveSourceWorld"
 """
 
 VOLUMETRIC_SOURCE_WITH_INDEX = Template("""
