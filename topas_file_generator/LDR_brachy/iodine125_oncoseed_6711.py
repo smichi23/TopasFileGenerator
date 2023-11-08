@@ -58,7 +58,7 @@ d:Ge/OncoSeed${index}/RotZ   = ${rot_z}
 s:Ge/ActiveSourceGeometry${index}/Type              = "Group"
 s:Ge/ActiveSourceGeometry${index}/Parent            = "OncoSeed${index}"
 b:Ge/ActiveSourceGeometry${index}/IsParallel        = "True"
-s:Ge/ActiveSourceGeometry${index}/ParallelWorldName = "ActiveSourceWorld"
+s:Ge/ActiveSourceGeometry${index}/ParallelWorldName = "SeedsWorld"
 
 #====================
 #Radioactive cylinder
@@ -81,7 +81,7 @@ d:Ge/RadioactiveCylinder${index}/RotZ         = 0. deg
 s:Ge/RadioactiveCylinder${index}/DrawingStyle = "FullWireFrame"
 s:Ge/RadioactiveCylinder${index}/Color        = "yellow"
 b:Ge/RadioactiveCylinder${index}/IsParallel   = "T"
-s:Ge/RadioactiveCylinder${index}/ParallelWorldName = "ActiveSourceWorld"
+s:Ge/RadioactiveCylinder${index}/ParallelWorldName = "SeedsWorld"
 
 #=====================
 #Radioactive left end
@@ -105,7 +105,7 @@ d:Ge/RadioactiveLeftEnd${index}/DPhi                   = 360 deg
 s:Ge/RadioactiveLeftEnd${index}/Color                  = "yellow"
 s:Ge/RadioactiveLeftEnd${index}/DrawingStyle           = "FullWireFrame"
 b:Ge/RadioactiveLeftEnd${index}/IsParallel             = "T"
-s:Ge/RadioactiveLeftEnd${index}/ParallelWorldName      = "ActiveSourceWorld"
+s:Ge/RadioactiveLeftEnd${index}/ParallelWorldName      = "SeedsWorld"
 
 #=====================
 #Radioactive right end
@@ -129,7 +129,7 @@ d:Ge/RadioactiveRightEnd${index}/DPhi                   = 360 deg
 s:Ge/RadioactiveRightEnd${index}/Color                  = "yellow"
 s:Ge/RadioactiveRightEnd${index}/DrawingStyle           = "FullWireFrame"
 b:Ge/RadioactiveRightEnd${index}/IsParallel             = "T"
-s:Ge/RadioactiveRightEnd${index}/ParallelWorldName      = "ActiveSourceWorld"
+s:Ge/RadioactiveRightEnd${index}/ParallelWorldName      = "SeedsWorld"
 
 #====================
 #Silver cylinder
@@ -152,7 +152,7 @@ d:Ge/SilverCylinder${index}/RotZ         = 0. deg
 s:Ge/SilverCylinder${index}/DrawingStyle = "FullWireFrame"
 s:Ge/SilverCylinder${index}/Color        = "grey"
 b:Ge/SilverCylinder${index}/IsParallel   = "T"
-s:Ge/SilverCylinder${index}/ParallelWorldName = "ActiveSourceWorld"
+s:Ge/SilverCylinder${index}/ParallelWorldName = "SeedsWorld"
 
 #=================
 #Silver left end
@@ -177,7 +177,7 @@ d:Ge/SilverLeftEnd${index}/DPhi                   = 360 deg
 s:Ge/SilverLeftEnd${index}/Color                  = "grey"
 s:Ge/SilverLeftEnd${index}/DrawingStyle           = "FullWireFrame"
 b:Ge/SilverLeftEnd${index}/IsParallel             = "T"
-s:Ge/SilverLeftEnd${index}/ParallelWorldName      = "ActiveSourceWorld"
+s:Ge/SilverLeftEnd${index}/ParallelWorldName      = "SeedsWorld"
 
 #=================
 #Silver right end
@@ -202,14 +202,14 @@ d:Ge/SilverRightEnd${index}/DPhi                   = 360 deg
 s:Ge/SilverRightEnd${index}/Color                  = "grey"
 s:Ge/SilverRightEnd${index}/DrawingStyle           = "FullWireFrame"
 b:Ge/SilverRightEnd${index}/IsParallel             = "T"
-s:Ge/SilverRightEnd${index}/ParallelWorldName      = "ActiveSourceWorld"
+s:Ge/SilverRightEnd${index}/ParallelWorldName      = "SeedsWorld"
 
 ##### SHIELDING #####
 
 s:Ge/ShieldingGeo${index}/Type              = "Group"
 s:Ge/ShieldingGeo${index}/Parent            = "OncoSeed${index}"
 b:Ge/ShieldingGeo${index}/IsParallel        = "True"
-s:Ge/ShieldingGeo${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/ShieldingGeo${index}/ParallelWorldName = "SeedsWorld"
 
 
 #=====================
@@ -233,7 +233,7 @@ d:Ge/TitaniumCylinder${index}/RotZ         = 0. deg
 s:Ge/TitaniumCylinder${index}/Color        = "blue"
 s:Ge/TitaniumCylinder${index}/DrawingStyle = "FullWireFrame"
 b:Ge/TitaniumCylinder${index}/IsParallel   = "T"
-s:Ge/TitaniumCylinder${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/TitaniumCylinder${index}/ParallelWorldName = "SeedsWorld"
 
 #===============================
 #Left half-sphere of Titanium 
@@ -257,7 +257,7 @@ d:Ge/TitaniumLeftCap${index}/RotZ         = 0. deg
 s:Ge/TitaniumLeftCap${index}/DrawingStyle = "FullWireFrame"
 s:Ge/TitaniumLeftCap${index}/Color        = "blue"
 b:Ge/TitaniumLeftCap${index}/IsParallel   = "T"
-s:Ge/TitaniumLeftCap${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/TitaniumLeftCap${index}/ParallelWorldName = "SeedsWorld"
 
 #================================
 #Right half-sphere of titanium
@@ -281,7 +281,7 @@ d:Ge/TitaniumRightCap${index}/RotZ         = 0. deg
 s:Ge/TitaniumRightCap${index}/DrawingStyle = "FullWireFrame"
 s:Ge/TitaniumRightCap${index}/Color        = "blue"
 b:Ge/TitaniumRightCap${index}/IsParallel   = "T"
-s:Ge/TitaniumRightCap${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/TitaniumRightCap${index}/ParallelWorldName = "SeedsWorld"
 
 #====================
 #Dry Air cylinder
@@ -304,11 +304,11 @@ d:Ge/DryAirCylinder${index}/RotZ         = 0. deg
 s:Ge/DryAirCylinder${index}/DrawingStyle = "FullWireFrame"
 s:Ge/DryAirCylinder${index}/Color        = "white"
 b:Ge/DryAirCylinder${index}/IsParallel   = "T"
-s:Ge/DryAirCylinder${index}/ParallelWorldName = "ShieldingWorld"
+s:Ge/DryAirCylinder${index}/ParallelWorldName = "SeedsWorld"
 """)
 
 SEED_EXTRA_PARAMETERS_NO_INDEX = """
-sv:Ph/Default/LayeredMassGeometryWorlds = 3 "ShieldingWorld" "ActiveSourceWorld" "SeedsWorld"
+sv:Ph/Default/LayeredMassGeometryWorlds = 1 "SeedsWorld"
 """
 
 VOLUMETRIC_SOURCE_WITH_INDEX = Template("""
