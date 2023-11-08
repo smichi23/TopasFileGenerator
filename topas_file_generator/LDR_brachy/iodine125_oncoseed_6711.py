@@ -308,7 +308,7 @@ s:Ge/DryAirCylinder${index}/ParallelWorldName = "SeedsWorld"
 """)
 
 SEED_EXTRA_PARAMETERS_NO_INDEX = """
-sv:Ph/Default/LayeredMassGeometryWorlds = 2 "SeedsWorld" "ActiveSourceWorld"
+sv:Ph/Default/LayeredMassGeometryWorlds = 1 "SeedsWorld"
 """
 
 VOLUMETRIC_SOURCE_WITH_INDEX = Template("""
