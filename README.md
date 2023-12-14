@@ -64,7 +64,7 @@ For more information about TopasFileGenerator please contact:
 
 Citations of TopasFileGenerator use the following references:
 
-- Pipeline paper to come!
+- Ouellet, S. et al. A Monte Carlo dose recalculation pipeline for durable datasets: an I-125 LDR prostate brachytherapy use case.   Physics in Medicine & Biology 68, 235001 (2023).
 - Francisco Berumen, Yunzhi Ma, José Ramos-Méndez, Joseph Perl, and Luc Beaulieu. “Validation of the TOPAS Monte Carlo toolkit for HDR brachytherapy simulations”, Brachytherapy (2021) https://doi.org/10.1016/j.brachy.2020.12.007
 - Poher A, Berumen F, Ma Y, Perl J and Beaulieu L 2023 Validation of the TOPAS Monte Carlo toolkit for LDR brachytherapy simulations
 Phys Med 107 (Elsevier) 102516
