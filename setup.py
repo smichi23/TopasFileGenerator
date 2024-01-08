@@ -8,13 +8,13 @@ setup(
     description="Generating TOPAS Monte Carlo code input files from templates",
     url="https://gitlab.chudequebec.ca/sam23/topasfilegenerator.git",
     classifiers=[
-        "Programming Language :: Python :: 3.8",
+        "Programming Language :: Python :: 3.12",
         "License :: OSI Approved :: GNU Affero General Public License v3.0",
         "Operating System :: OS Independent",
     ],
     license_files=('LICENSE.txt',),
     packages=find_packages(),
-    install_requires=['dicom_sr_builder @ git+https://gitlab.chudequebec.ca/sam23/dicom-sr-builder.git',
-                      'dicom_rt_context_extractor @ git+https://gitlab.chudequebec.ca/sam23/dicom_rt_context_extractor.git'],
-    python_requires=">=3.8"
+    install_requires=['dicom_sr_builder @ git+https://gitlab.chudequebec.ca/sam23/dicom-sr-builder.git@python_3_12_support',
+                      'dicom_rt_context_extractor @ git+https://gitlab.chudequebec.ca/sam23/dicom_rt_context_extractor.git@python_3_12_support'],
+    python_requires=">=3.12"
 )
